@@ -1,0 +1,7 @@
+# The BotCore revision this repository builds against.
+# During a stage it follows main. At a stage gate it pins a tag.
+repositories:
+  botcore:
+    type: git
+    url: https://github.com/unbiddenautonomy/botcore.git
+    version: main
