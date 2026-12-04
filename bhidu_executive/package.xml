@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>bhidu_executive</name>
+  <version>0.1.0</version>
+  <description>Language to goal and the task executive, for autonomous mode.</description>
+  <maintainer email="unbiddenautonomy@users.noreply.github.com">unbiddenautonomy</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>bb_interfaces</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
