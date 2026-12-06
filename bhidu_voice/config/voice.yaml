@@ -1,0 +1,19 @@
+# The voice node's engines and devices. Swap an engine by changing its name here; options
+# are JSON passed to the engine's constructor (see bhidu_voice/engines.py for the list).
+voice:
+  ros__parameters:
+    # Speech to text: vosk (Indian English + Hindi small models, CPU, about 300 MB RAM)
+    # or whisper ({"model": "base"} or "small", or the path of a CTranslate2 Hinglish model).
+    stt_engine: vosk
+    stt_options: '{}'
+    # Text to speech: piper (en_US-lessac-medium and hi_IN-pratham-medium), espeak, or tone.
+    tts_engine: piper
+    tts_options: '{}'
+    input: mic              # mic | files | none (typed text only, on /hmi/type)
+    mic_device: ''          # ALSA name, e.g. plughw:CARD=Array for the ReSpeaker XVF3800
+    speaker: alsa           # alsa | wav_dir | none
+    speaker_device: ''
+    wav_dir: /tmp/bhidu_voice_say
+    vad: auto               # Silero from faster-whisper if installed, else an energy gate
+    stop_words: true        # always-on spotter for stop, ruko, bas
+    min_confidence: 0.3     # quieter transcripts are dropped, not published

@@ -1,0 +1,65 @@
+name: Voice
+
+# The speech engines with real models: unit tests, then the recogniser benchmark on the
+# command corpus. Plain Ubuntu and pip, no ROS, so it is quick; models are cached.
+on:
+  pull_request:
+    paths:
+      - 'bhidu_voice/**'
+      - '.github/workflows/voice.yml'
+  workflow_dispatch:
+    inputs:
+      engines:
+        description: Engines to benchmark
+        default: vosk vosk-grammar whisper-base whisper-small
+
+concurrency:
+  group: voice-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  speech:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BHIDU_VOICE_MODELS: ${{ github.workspace }}/.voice-models
+      PYTHONPATH: ${{ github.workspace }}/bhidu_voice
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: bhidu_voice/requirements.txt
+
+      - name: Install engines
+        run: pip install -r bhidu_voice/requirements.txt pytest
+
+      - name: Restore models
+        uses: actions/cache@v4
+        with:
+          path: .voice-models
+          key: voice-models-${{ hashFiles('bhidu_voice/bhidu_voice/models.py') }}-small
+
+      - name: Fetch models
+        run: python -m bhidu_voice.models --whisper base small
+
+      - name: Unit and engine tests
+        run: pytest -v -s bhidu_voice/test --ignore=bhidu_voice/test/test_flake8.py
+
+      - name: Benchmark
+        run: |
+          python -m bhidu_voice.bench --out voice_bench \
+            --engines ${{ github.event.inputs.engines || 'vosk vosk-grammar whisper-base whisper-small' }}
+          cat voice_bench/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-bench
+          path: voice_bench/
+          retention-days: 30

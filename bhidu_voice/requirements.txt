@@ -1,0 +1,7 @@
+# The speech engines. Not in rosdep, so install them with pip (in a venv, or with
+# --break-system-packages on the robot). All run offline once bhidu_voice_fetch has run.
+vosk==0.3.45            # Apache-2.0; models Apache-2.0
+faster-whisper==1.2.1   # MIT; Whisper models MIT
+piper-tts==1.9.0        # GPL-3.0 (OHF-Voice/piper1-gpl); voices carry their own licences
+numpy
+pyyaml

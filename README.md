@@ -10,7 +10,7 @@ It builds in the same ROS 2 Jazzy workspace as BotCore. `botcore.repos` names th
 |---|---|---|
 | `bhidu_bringup` | Launch files that add autonomous mode | Mock robot in autonomous mode |
 | `bhidu_executive` | Language to goal, task executive | Empty |
-| `bhidu_voice` | Voice pipeline, as an HMI hub plugin | Empty |
+| `bhidu_voice` | Voice pipeline: speech to text, text to speech, stop words | Speech baseline |
 | `bhidu_learned_skills` | Learned skill server and its monitor | Empty |
 | `bhidu_perception_gpu` | GPU perception plugins | Empty |
 
