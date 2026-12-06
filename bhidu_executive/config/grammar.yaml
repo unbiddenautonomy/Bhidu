@@ -1,0 +1,96 @@
+# Command words for the fixed-grammar backend of language to goal, in English, Hindi and
+# Hinglish, in Roman script. Devanagari is transliterated and every word is spelling-folded
+# before matching, so "laao", "lao" and "लाओ" all match "laao". The longest phrase wins:
+# "le aao" (bring) beats "le" and "rakh do" (put) beats "do" (give).
+# Household words (objects, places) are in lexicon.yaml, not here.
+
+cues:
+  fetch: [laao, la do, le aao, le ao, la dena, le aana, lana, la, bring, get, fetch, get me,
+          utaro, utar do, utaar do, utaar lo, take down]
+  give: [de do, do, dedo, dena, de, give, hand, hand over, pakdao, pakda do]
+  put: [rakh do, rakho, rakh, rakh dena, put, place, keep, daal do, daalo, daal, drop, set down,
+        chhod do, chhod aao]
+  carry: [le jao, le ja, le chalo, pahuncha do, pahunchao, take, carry, move]
+  pick_up: [utha lo, uthao, utha, uthalo, utha ke, uthake, pick up, pick]
+  put_away: [samet do, samet lo, sameto, tidy, tidy up, clean up, put away, away, hata do, hatao,
+             jagah pe rakh do, apni jagah rakh do, saaf karo, saaf kar do]
+  go: [jao, ja, chale jao, chalo, go, go to, move to, head to, drive to]
+  come: [aao, aa jao, idhar aao, yahan aao, come, come here, paas aao]
+  find: [kahan hai, kahan hain, kidhar hai, kahan rakha hai, kahan pada hai, where is, where are,
+         wheres, where did i put, dhundo, dhoondo, dhundho, dhoondho, khojo, find, search,
+         look for, search for]
+  open: [kholo, khol do, khol, open]
+  close: [band karo, band kar do, close, shut]
+  dock: [charge pe jao, charge par jao, charge ho jao, charging pe jao, charge karo,
+         go charge, charge yourself, go and charge, recharge, dock, so jao, go to sleep, sleep,
+         aaram karo, charger pe jao, charger par jao, charj pe jao, charj ho jao]
+  fold: [fold karo, fold kar do, fold, tah karo, tah kar do, tah]
+  arm_down: [neeche karo, lower, niche karo]
+  arm_up: [upar karo, raise, lift up]
+  stow: [stow, andar karo, samet lo arm]
+  pause: [ruko, ruk jao, ruk, stop, bas, wait, pause, thehro, ek minute, hold on, band karo]
+  resume: [chalo, continue, carry on, resume, aage badho, chalu rakho, go on, karte raho]
+  cancel: [rehne do, cancel, chhodo, chhod do, forget it, never mind, mat karo, kuch nahi]
+  battery: [battery kitni, battery kitna, charge kitna, charge kitni, how much charge,
+            battery level, how much battery, battery]
+  doing: [kya kar rahe ho, kya kar raha hai, what are you doing, kya chal raha hai, status]
+  dance: [naacho, naach, nacho, dance, naach ke dikhao]
+  wave: [haath hilao, hath hilao, wave, hello, hi bolo, say hi, say hello]
+  namaste: [namaste karo, namaste, pranam]
+  receive: [pakdo, pakad lo, take this, hold this, le lo, ye lo, yeh lo, isko pakdo]
+  pour: [pila do, pilao, pour, bhar do, fill]
+  change: [badal do, badlo, change, badalna]
+  ignite: [jala do, jalao, jalaa do, light up]
+  switch_on: [chalu karo, chalu kar do, on karo, on kar do, chala do, chalao, start, switch on,
+              turn on, jala do, jalao]
+  switch_off: [band karo, band kar do, off karo, off kar do, switch off, turn off, bujha do,
+               bujhao]
+  sweep: [jhaadu, jhadu, pocha, pochha, sweep, mop, safai karo]
+  teach: [yaad rakho, remember, naam hai, call this, ka naam rakho, jagah ka naam, ka naam]
+
+# Words with no meaning for the command.
+fillers: [please, plz, pls, zara, jara, na, yaar, bhidu, bhai, ji, the, a, an, my, your, some,
+          mera, meri, mere, apna, apni, apne, thoda, thodi, little, small, quickly, jaldi, abhi,
+          now, can you, could you, will you, would you, kya tum, tum, aap, karo, kar, kar do,
+          pehle, first, bhi, also, ok, okay, achha, hey, oye, wala, wali, wale, ko, ka, ki, ke,
+          hai, hain, is, are, it is]
+
+# Split a command into steps.
+then: [phir, fir, then, and then, uske baad, us ke baad, after that, baad mein, aur phir,
+       uske baad mein]
+also: [aur, and, or, ya]
+all: [dono, both, sab, sabhi, saare, sare, all, every, everything, sab kuch]
+
+# Who and where.
+me: [mujhe, mere paas, mere liye, mujh tak, to me, for me, humein, hamare paas, me]
+here: [yahan, yaha, idhar, here, isi jagah, is jagah, this spot, right here]
+pronouns: [ye, yeh, ise, isko, iss, woh, wo, usko, use, it, this, that, them, inhe, inko, unko]
+arm: [arm, haath, hath, baazu, bazu]
+liquids:
+  water: [paani, pani, water, drinking water]
+  other: [chai, coffee, tea, doodh, milk, juice, sharbat, lassi, soup]
+cold: [thanda, thandi, cold, chilled]
+
+# Where a place word points. "fridge ke paas" (to) and "fridge se" (from).
+to_after: [ke paas, ke pass, mein, me, mai, pe, par, pr, tak, ke upar, ke andar, ki taraf, ke andar]
+to_before: [to, into, in, 'on', onto, near, by, next to, at, beside, inside, in the]
+from_after: [se, ke upar se, ke andar se, mein se, me se, par se, pe se]
+from_before: [from, 'off', out of]
+
+# Answers to Bhidu's questions.
+'yes': [haan, ha, han, 'yes', yeah, yep, ok, okay, theek hai, thik hai, sure, ji haan, haan ji,
+      kar do, bilkul, please do, go ahead, do it, haan karo]
+'no': [nahi, nahin, nai, 'no', nope, mat karo, rehne do, cancel, nako, mat]
+ordinals:
+  - [pehla, pehle wala, pehli, first, one, '1', ek]
+  - [doosra, dusra, doosri, dusri, second, two, '2']
+  - [teesra, teesri, third, three, '3', teen]
+  - [chautha, chauthi, fourth, four, '4', char]
+
+# Words that mark a command as Hindi or Hinglish, so Bhidu answers in kind.
+hindi_markers: [hai, hain, ko, ka, ki, ke, se, mein, pe, par, karo, kar, laao, jao, aao,
+                ruko, nahi, haan, kahan, kya, mujhe, mera, meri, ye, yeh, woh, aur, phir, wala,
+                kitni, kitna, thoda, zara, na, yaar, dono, pehle, uthao, rakh, rakho, de, le,
+                hilao, naacho, ho, hoon, bas, chalo, utaro, dhundo, kholo, band, chalu, sab, ji, utha,
+                lo, daal, daalo, samet, laao, lao, la, khaali, kahan, mat, pe, jala, jalao, lagao, pilao,
+                hata, karna, wala, wali, kuch, kitne, idhar, yahan, mujhko, humko]

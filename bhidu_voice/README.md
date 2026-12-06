@@ -6,7 +6,7 @@ The voice pipeline: speech to text, text to speech, end of speech and the stop-w
 
 | Direction | Topic | Type | Notes |
 |---|---|---|---|
-| out | `/hmi/heard` | `bb_interfaces/Heard` | Every transcript, spoken or typed: text, confidence, lang, source, engine. Read by language to goal in `bhidu_executive`. Until BotCore has `Heard`, JSON in a `std_msgs/String` on `/hmi/heard_text` |
+| out | `/hmi/heard` | `bb_interfaces/Heard` | Every transcript, spoken or typed: text, confidence, lang, source, engine. Read by language to goal in `bhidu_executive`. Read by `language_node`. Falls back to JSON on `/hmi/heard_text` only if built against a BotCore without `Heard` |
 | out | `/hmi/stop_word` | `std_msgs/String` | "stop", "ruko" or "bas", heard by the always-on spotter. Never reaches `/hmi/heard`. Draft: the supervisor does not listen yet |
 | in | `/hmi/say` | `std_msgs/String` | Spoken. Devanagari goes to the Hindi voice, anything else to the English one |
 | in | `/hmi/type` | `std_msgs/String` | Typed text, published on `/hmi/heard` with confidence 1.0 and source `text` |
@@ -49,6 +49,19 @@ Set `mic_device` to the ReSpeaker's ALSA name when it arrives (`arecord -L` list
 - `bhidu_voice_bench`: scores recognisers on `corpus/commands.yaml` (the 43 sample commands from the command-mapping plan, with each alternative phrasing as its own line), clean and with noise, and writes `report.md`. The Voice workflow runs it on every pull request that touches this package and puts the report in the job summary.
 
 To score your own voice, record each command as `<id>.wav` (16-bit mono, any rate) and run `bhidu_voice_bench --recorded path/to/folder`.
+
+## Baseline results
+
+First run in CI (4-core runner, 58 phrasings, synthetic Piper speech, so real voices will differ):
+
+| Engine | WER clean | Key words heard, clean | Key words heard, 10 dB noise | Latency per command |
+|---|---|---|---|---|
+| `vosk` with the corpus word list | 33% | 76% | 53% | 0.07 s |
+| `vosk` free | 47% | 63% | 36% | 0.8 s |
+| `whisper` small | 32% | 70% | 57% | 4.2 s |
+| `whisper` base | 62% | 45% | 40% | 1.7 s |
+
+Vosk held to a word list is the best default for the first build: about as accurate as Whisper small at sixty times the speed. Feed it the lexicon's words plus the command words once those settle. Whisper base hears Hindi badly; Whisper small is the fallback for free phrasing if the mini PC can spare the time. The stop spotter fired on "stop", "ruko" and "bas" within 0.2 s of the word ending.
 
 ## Not yet
 

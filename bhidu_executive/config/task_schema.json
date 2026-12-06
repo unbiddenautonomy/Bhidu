@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/unbiddenautonomy/Bhidu/blob/main/bhidu_executive/config/task_schema.json",
+  "title": "Bhidu task goal",
+  "description": "One RunTask goal: intent steps with resolved ids. The task executive expands each step into skill calls. Ids are checked against lexicon.yaml by bhidu_executive.language.goal.",
+  "type": "object",
+  "required": ["schema", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "bhidu.task/1"},
+    "utterance": {"type": "string", "description": "What was said. For logs only."},
+    "lang": {"enum": ["en", "hi", "hinglish", ""], "description": "For logs only."},
+    "backend": {"enum": ["grammar", "llm"], "description": "For logs only."},
+    "confirmed": {"type": "boolean", "description": "The person said yes to a question first."},
+    "steps": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/step"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "objects": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/id"}},
+    "to": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {"person": {"$ref": "#/$defs/id"}, "place": {"$ref": "#/$defs/id"}}
+    },
+    "step": {
+      "type": "object",
+      "required": ["intent"],
+      "oneOf": [
+        {"properties": {"intent": {"const": "fetch"}, "objects": {"$ref": "#/$defs/objects"},
+                        "to": {"$ref": "#/$defs/to"}, "from": {"$ref": "#/$defs/id"}},
+         "required": ["intent", "objects", "to"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "move"}, "objects": {"$ref": "#/$defs/objects"},
+                        "to": {"type": "object", "required": ["place"],
+                               "properties": {"place": {"$ref": "#/$defs/id"}},
+                               "additionalProperties": false}},
+         "required": ["intent", "objects", "to"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "give"}, "objects": {"$ref": "#/$defs/objects"},
+                        "to": {"$ref": "#/$defs/to"}},
+         "required": ["intent", "objects"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "place_here"}, "objects": {"$ref": "#/$defs/objects"}},
+         "required": ["intent", "objects"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "go_to"},
+                        "to": {"type": "object", "required": ["place"],
+                               "properties": {"place": {"$ref": "#/$defs/id"}},
+                               "additionalProperties": false}},
+         "required": ["intent", "to"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "come_here"}, "to": {"$ref": "#/$defs/to"}},
+         "required": ["intent", "to"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "find"}, "objects": {"$ref": "#/$defs/objects"}},
+         "required": ["intent", "objects"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "operate"}, "fixture": {"$ref": "#/$defs/id"},
+                        "motion": {"enum": ["open", "close"]}},
+         "required": ["intent", "fixture", "motion"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "dock"}},
+         "required": ["intent"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "arm"}, "preset": {"$ref": "#/$defs/id"}},
+         "required": ["intent", "preset"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "perform"}, "routine": {"$ref": "#/$defs/id"}},
+         "required": ["intent", "routine"], "additionalProperties": false},
+        {"properties": {"intent": {"const": "teach_place"}, "name": {"$ref": "#/$defs/id"}},
+         "required": ["intent", "name"], "additionalProperties": false}
+      ]
+    }
+  }
+}

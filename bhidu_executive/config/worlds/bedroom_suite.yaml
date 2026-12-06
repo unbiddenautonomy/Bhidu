@@ -1,0 +1,38 @@
+# Where things are in the simulated bedroom suite, by lexicon place, as world memory would
+# report them. From BotCore bb_sim/homes/bedroom_suite_items.yaml, plus the two sample things.
+# On the robot, world memory (/perceive/objects) replaces this file.
+
+objects:
+  steel_tumbler: bedside_table
+  copper_bottle: bedside_table
+  spectacles_case: bedside_table
+  medicine_strip: bedside_table
+  steel_water_bottle: bench
+  folded_dupatta: bench
+  steel_thali: bench
+  bedsheet_stack: bench
+  phone: bed
+  hand_towel: bed
+  tv_remote: tv_bench
+  ac_remote: tv_bench
+  parle_g_packet: tv_bench
+  house_keys: tv_bench
+  brass_diya: tv_bench
+  agarbatti_stand: tv_bench
+  steel_dabba: fridge_top
+  masala_tin: fridge_top
+  toothpaste: vanity
+  soap_in_dish: vanity
+  chappal_left: floor_by_bed
+  chappal_right: floor_by_bed
+  plastic_bucket: floor_alcove
+  plastic_mug: floor_alcove
+  dirty_shirt: floor_bedroom
+  small_water_bottle: bench
+  chocolate_bar: tv_bench
+
+held: null          # the object in the gripper
+tray: []            # objects on the tray; unknown means something whose name isn't known
+battery: 72         # percent
+speaker_place: null # where the person speaking is, when known
+busy: null          # what the running task is doing, in words

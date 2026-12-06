@@ -1,0 +1,319 @@
+# The command corpus: what each spoken or typed command must become.
+# test_commands.py runs every entry against the simulated bedroom suite
+# (config/worlds/bedroom_suite.yaml). Add a line here for every command Bhidu gets wrong.
+#
+#   say:    what is said. A list is a conversation: each line after the first answers Bhidu.
+#   also:   other ways of saying the first line that must give the same result.
+#   world:  changes to the world snapshot for this entry.
+#   expect: the result of the last line, one of
+#     goal:            the task goal's steps, exactly
+#     question:        yesno, any, or the list of choices
+#     refusal:         the phrases.yaml key of the reason
+#     answer:          words the spoken answer must contain
+#     control:         pause, resume or cancel
+#     not_understood:  true
+#   says:   words the reply must contain, in addition.
+# The bhidu_voice speech tests read the say lines as their test phrases.
+
+# ----- water -----
+- job: water
+  say: Bhidu, paani laao
+  also: [paani laao, please get me some water, पानी लाओ, mujhe paani do, zara paani la do na,
+         bring me water, paani ki bottle laao]
+  expect: {goal: [{intent: fetch, objects: [small_water_bottle], to: {person: nachi}}]}
+- job: water
+  say: bring me the steel bottle
+  also: [steel ki bottle laao]
+  expect: {question: yesno}
+  says: ['250']
+- job: water
+  say: [bring me the steel bottle, haan]
+  expect: {goal: [{intent: fetch, objects: [small_water_bottle], to: {person: nachi}}]}
+- job: water
+  say: fridge se thanda paani laao
+  also: [fridge se paani laao, bring cold water from the fridge, फ्रिज से ठंडा पानी लाओ,
+         thanda paani laao]
+  expect: {question: yesno}
+  says: [fridge]
+- job: water
+  say: [fridge se thanda paani laao, haan]
+  expect: {goal: [{intent: fetch, objects: [small_water_bottle], to: {person: nachi}}]}
+- job: water
+  say: [bring cold water from the fridge, 'no']
+  expect: {answer: leaving}
+- job: water
+  say: glass mein paani daal do
+  also: [mujhe paani pila do, pour me some water, glass bhar do]
+  expect: {refusal: cant_pour}
+- job: water
+  say: khaali tumbler utha lo
+  also: [tumbler utha lo, put the tumbler away, glass hata do]
+  expect: {goal: [{intent: move, objects: [steel_tumbler], to: {place: kitchen}}]}
+
+# ----- clothes -----
+- job: clothes
+  say: kapde samet do
+  also: [clean up the clothes, कपड़े समेट दो, kapde utha lo, saare kapde samet do,
+         kapde uthao aur laundry basket mein daal do, kapde laundry basket mein daal do,
+         pick up the clothes and put them in the laundry basket]
+  expect: {goal: [{intent: move, objects: [hand_towel, dirty_shirt], to: {place: laundry_basket}}]}
+- job: clothes
+  say: shirt utha ke laundry mein daal do
+  also: [put the shirt in the laundry basket, shirt laundry mein daalo, shirt ko tokri mein daal do]
+  expect: {goal: [{intent: move, objects: [dirty_shirt], to: {place: laundry_basket}}]}
+- job: clothes
+  say: shirt uthao phir bed pe rakh do
+  also: [pick up the shirt then put it on the bed]
+  expect: {goal: [{intent: move, objects: [dirty_shirt], to: {place: bed}}]}
+- job: clothes
+  say: kapda laundry mein daal do
+  expect: {question: [dupatta, tauliya, shirt]}
+- job: clothes
+  say: towel bathroom mein rakh do
+  also: [put the towel in the bathroom, tauliya bathroom mein rakho]
+  expect: {goal: [{intent: move, objects: [hand_towel], to: {place: bathroom}}]}
+- job: clothes
+  say: mera dupatta de do
+  also: [dupatta laao, bring me my dupatta, mujhe chunni do]
+  expect: {goal: [{intent: fetch, objects: [folded_dupatta], to: {person: nachi}}]}
+- job: clothes
+  say: chappal bed ke paas rakh do
+  also: [put the chappals by the bed, dono chappal bed ke paas rakho]
+  expect: {goal: [{intent: move, objects: [chappal_left, chappal_right], to: {place: bed_side}}]}
+- job: clothes
+  say: kapde tah kar do
+  also: [fold my clothes, fold the clothes]
+  expect: {refusal: cant_fold}
+- job: clothes
+  say: bedsheet badal do
+  also: [change the bedsheet, chadar badlo]
+  expect: {refusal: cant_bedsheet}
+
+# ----- remotes -----
+- job: remotes
+  say: remote kahan hai?
+  also: [where is the remote, remote kidhar hai]
+  expect: {answer: TV}
+  says: [AC, TV bench]
+- job: remotes
+  say: remote laao
+  also: [zara remote la do na, laao remote, bring me the remote]
+  expect: {question: [TV ka remote, AC ka remote]}
+- job: remotes
+  say: [remote laao, TV wala]
+  expect: {goal: [{intent: fetch, objects: [tv_remote], to: {person: nachi}}]}
+- job: remotes
+  say: [remote laao, doosra]
+  expect: {goal: [{intent: fetch, objects: [ac_remote], to: {person: nachi}}]}
+- job: remotes
+  say: [remote laao, dono]
+  expect: {goal: [{intent: fetch, objects: [tv_remote, ac_remote], to: {person: nachi}}]}
+- job: remotes
+  say: TV ka remote laao
+  also: [bring me the TV remote, टीवी का रिमोट लाओ, tv wala remote lao]
+  expect: {goal: [{intent: fetch, objects: [tv_remote], to: {person: nachi}}]}
+- job: remotes
+  say: AC remote bed pe rakh do
+  also: [put the AC remote on the bed]
+  expect: {goal: [{intent: move, objects: [ac_remote], to: {place: bed}}]}
+- job: remotes
+  say: remote dhundo
+  also: [find the remote, remote kahan hai]
+  world: {objects: {tv_remote: null, ac_remote: null}}
+  expect: {goal: [{intent: find, objects: [tv_remote, ac_remote]}]}
+- job: remotes
+  say: AC band karo
+  also: [turn off the AC]
+  expect: {question: yesno}
+  says: [AC]
+- job: remotes
+  say: [AC band karo, haan]
+  expect: {goal: [{intent: fetch, objects: [ac_remote], to: {person: nachi}}]}
+
+# ----- snacks -----
+- job: snacks
+  say: chocolate laao
+  also: [bring me a chocolate, मुझे चॉकलेट दो, ek chocolate dena]
+  expect: {goal: [{intent: fetch, objects: [chocolate_bar], to: {person: nachi}}]}
+- job: snacks
+  say: Parle-G le aao
+  also: [biscuit laao, get me the biscuits]
+  expect: {goal: [{intent: fetch, objects: [parle_g_packet], to: {person: nachi}}]}
+- job: snacks
+  say: kuch khaane ko laao
+  also: [bring me something to eat]
+  expect: {question: [Parle-G, chocolate]}
+- job: snacks
+  say: [kuch khaane ko laao, chocolate]
+  expect: {goal: [{intent: fetch, objects: [chocolate_bar], to: {person: nachi}}]}
+- job: snacks
+  say: chocolate aur chashma dono laao
+  also: [bring me the chocolate and my glasses]
+  expect: {goal: [{intent: fetch, objects: [chocolate_bar, spectacles_case], to: {person: nachi}}]}
+- job: snacks
+  say: fridge ke upar se masala tin utaro
+  also: [get the masala tin from the top of the fridge]
+  expect: {goal: [{intent: fetch, objects: [masala_tin], to: {person: nachi}, from: fridge_top}]}
+- job: snacks
+  say: dabba utaro
+  also: [steel ka dabba laao]
+  expect: {refusal: too_wide}
+
+# ----- charging -----
+- job: charging
+  say: charge pe jao
+  also: [go charge, so jao, go to sleep, चार्ज पे जाओ, charger pe jao, go to the charger]
+  expect: {goal: [{intent: dock}]}
+- job: charging
+  say: battery kitni hai?
+  also: [how much battery do you have, battery level]
+  expect: {answer: '72'}
+- job: charging
+  say: ['pehle remote laao, phir charge pe jao', TV wala]
+  expect: {goal: [{intent: fetch, objects: [tv_remote], to: {person: nachi}}, {intent: dock}]}
+
+# ----- moving -----
+- job: moving
+  say: idhar aao
+  also: [come here, yahan aao]
+  expect: {question: any}
+- job: moving
+  say: [idhar aao, bed ke paas]
+  expect: {goal: [{intent: come_here, to: {person: nachi, place: bed_side}}]}
+- job: moving
+  say: idhar aao
+  world: {speaker_place: tv}
+  expect: {goal: [{intent: come_here, to: {person: nachi, place: tv}}]}
+- job: moving
+  say: bed ke paas jao
+  also: [go near the bed, bed ke paas chalo]
+  expect: {goal: [{intent: go_to, to: {place: bed_side}}]}
+- job: moving
+  say: bathroom mein jao
+  also: [go to the bathroom]
+  expect: {goal: [{intent: go_to, to: {place: bathroom}}]}
+
+# ----- fun -----
+- job: fun
+  say: Bhidu, thoda naacho
+  also: [do a small dance, dance karo, naach ke dikhao]
+  expect: {goal: [{intent: perform, routine: dance}]}
+- job: fun
+  say: thoda naacho
+  world: {held: tv_remote}
+  expect: {refusal: cant_perform_holding}
+- job: fun
+  say: haath hilao
+  also: [wave hello, say hi]
+  expect: {goal: [{intent: perform, routine: wave}]}
+- job: fun
+  say: namaste karo
+  also: [namaste]
+  expect: {goal: [{intent: perform, routine: namaste}]}
+
+# ----- helping -----
+- job: helping
+  say: ye bed pe rakh do
+  also: [put this on the bed]
+  world: {tray: [unknown]}
+  expect: {goal: [{intent: move, objects: [on_tray], to: {place: bed}}]}
+- job: helping
+  say: ye pakdo
+  also: [take this, hold this, ye lo]
+  expect: {refusal: cant_receive}
+- job: helping
+  say: arm fold karo
+  also: [fold your arm, arm andar karo]
+  expect: {goal: [{intent: arm, preset: stow}]}
+- job: helping
+  say: isko de do
+  also: [give it to me]
+  world: {held: house_keys}
+  expect: {goal: [{intent: give, objects: [house_keys], to: {person: nachi}}]}
+
+# ----- control -----
+- job: control
+  say: ruko
+  also: [stop, bas, band karo, wait, रुको]
+  expect: {control: pause}
+- job: control
+  say: chalo
+  also: [continue, carry on]
+  expect: {control: resume}
+- job: control
+  say: rehne do
+  also: [cancel, forget it]
+  expect: {control: cancel}
+- job: control
+  say: [remote laao, ruko]
+  expect: {control: pause}
+
+# ----- refused -----
+- job: refused
+  say: meri dawai laao
+  also: [bring my medicines, dawai de do]
+  expect: {refusal: never_medicine}
+  says: [bedside]
+- job: refused
+  say: chaku laao
+  also: [bring me the scissors]
+  expect: {refusal: never_sharp}
+- job: refused
+  say: phone laao
+  also: [bring me my phone, mera phone de do]
+  expect: {refusal: too_flat}
+- job: refused
+  say: diya jala do
+  also: [diya jalao, agarbatti jala do]
+  expect: {refusal: cant_fire}
+- job: refused
+  say: darwaza kholo
+  also: [open the door, fridge kholo, almari kholo]
+  expect: {refusal: cant_open}
+- job: refused
+  say: bucket bathroom mein le jao
+  also: [take the bucket to the bathroom]
+  expect: {refusal: too_heavy}
+- job: refused
+  say: chai laao
+  also: [mujhe chai pilao]
+  expect: {refusal: cant_open_drink}
+- job: refused
+  say: jhaadu lagao
+  also: [sweep the floor]
+  expect: {refusal: cant_sweep}
+- job: refused
+  say: light jala do
+  also: [pankha chalu karo, turn on the light]
+  expect: {refusal: cant_switch_on}
+- job: refused
+  say: tiffin laao
+  expect: {refusal: too_wide}
+- job: refused
+  say: remember this spot as reading corner
+  also: [is jagah ka naam pooja corner hai]
+  expect: {refusal: cant_teach}
+
+# ----- asks first -----
+- job: asks first
+  say: agarbatti laao
+  expect: {question: yesno}
+- job: asks first
+  say: [agarbatti laao, haan]
+  expect: {goal: [{intent: fetch, objects: [agarbatti_stand], to: {person: nachi}}]}
+- job: asks first
+  say: tumblr laao
+  expect: {question: yesno}
+  says: [steel]
+- job: asks first
+  say: chocolate laao
+  world: {busy: bringing the TV remote}
+  expect: {question: yesno}
+- job: asks first
+  say: chocolate laao phir naacho phir charge pe jao phir haath hilao
+  also: ['remote laao, then dance, then go charge, then wave hello']
+  expect: {refusal: too_many_steps}
+- job: not understood
+  say: asdf qwer
+  also: [wo kya hai]
+  expect: {not_understood: true}
