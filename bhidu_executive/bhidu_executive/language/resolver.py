@@ -57,12 +57,14 @@ class Resolver:
         self.settings = self.lex.settings
         self.body = self.lex.body
         self.person = self.lex.default_person
+        self._notes, self._noted = [], []
 
     # ----- the whole command -----
 
     def resolve(self, frames, state=None):
         state = state or State()
         self._frames, self._state = frames, state
+        self._notes, self._noted = [], []   # things left out, said before the plan
         control = next((f for f in frames if f.intent == 'control'), None)
         if control is not None:
             return Result(R.CONTROL, self.say(control.control), self.lang,
@@ -79,6 +81,7 @@ class Resolver:
                 risky += risk
         except Stop as stop:
             return stop.result
+        answers += self._notes
         if not steps:
             return Result(R.ANSWER, ' '.join(answers), self.lang)
         if self.ctx.confidence < float(self.settings.get('min_confidence', 0.6)):
@@ -124,6 +127,18 @@ class Resolver:
             return self.say(f'do_perform_{step["routine"]}')
         if intent == 'teach_place':
             return self.say('do_teach_place', name=step['name'].replace('_', ' '))
+        if intent == 'wipe':
+            at = step['at']['place']
+            if 'spill' in step:
+                return self.say('do_wipe', at=self.lex.at(at, lang))
+            return self.say('do_wipe_place', place=self.surface_name(step['surface'], at))
+        if intent == 'sort':
+            at = step['at']['place']
+            return self.say('do_sort', at=self.lex.at(at, lang),
+                            place=self.lex.name('place', at, lang))
+        if intent == 'switch':
+            return self.say(f'do_switch_{step["state"]}',
+                            appliance=self.lex.name('appliance', step['appliance'], lang))
         raise ValueError(f'no summary for {intent}')
 
     # ----- speaking -----
@@ -134,6 +149,20 @@ class Resolver:
     def refusal(self, key, extra='', **fields):
         text = self.say(key, **fields)
         return Result(R.REFUSAL, f'{text} {extra}'.strip(), self.lang, reason=key)
+
+    def surface_name(self, surface, at):
+        if surface == 'floor':
+            return self.say('the_floor')
+        return self.lex.name('place', surface if surface in self.lex.places else at, self.lang)
+
+    def note_left_out(self, oids):
+        """Say which things are left where they are because Bhidu can't pick them up."""
+        oids = [o for o in oids if o not in self._noted]
+        if oids:
+            self._noted.extend(oids)
+            key = 'left_out_many' if self.lex.plural(oids) else 'left_out_one'
+            names = self.lex.objects_text(oids, self.lang)
+            self._notes.append(cap(self.say(key, objects=names)))
 
     def obj_name(self, oid):
         return self.lex.objects_text([oid], self.lang)
@@ -292,7 +321,18 @@ class Resolver:
         return [{'intent': 'operate', 'fixture': frame.fixture, 'motion': frame.motion}], [], []
 
     def _do_appliance(self, frame):
+        if frame.more_appliances:
+            steps, answers, risky = [], [], []
+            for appliance in [frame.appliance] + frame.more_appliances:
+                one = Frame('appliance', words=frame.words, appliance=appliance,
+                            motion=frame.motion)
+                done = self._do_appliance(one)
+                steps, answers, risky = steps + done[0], answers + done[1], risky + done[2]
+            return steps, answers, risky
         entry = self.lex.appliances.get(frame.appliance) or {}
+        present = [sid for sid in entry.get('switches') or [] if self.world.switch(sid)]
+        if self.body.get('switches') and present:
+            return self._switch(frame, present)
         refusal = self.say(f'cant_switch_{frame.motion}',
                            appliance=self.lex.name('appliance', frame.appliance, self.lang))
         remote = entry.get('remote')
@@ -303,6 +343,146 @@ class Resolver:
             raise Stop(self.ask_yes_no(
                 self.say('offer_remote', objects=self.obj_name(remote)), yes, [refusal]))
         raise Stop(Result(R.REFUSAL, refusal, self.lang, reason=f'cant_switch_{frame.motion}'))
+
+    def _switch(self, frame, present):
+        """Press the wall switches that are not yet as asked; a rocker only toggles."""
+        frames, state = self._frames_state(frame)
+        name = self.lex.name('appliance', frame.appliance, self.lang)
+        states = {sid: self.world.switch(sid).get('state', 'unknown') for sid in present}
+        if any(v not in ('on', 'off') for v in states.values()):
+            if frame.known_state is None:
+                self.ask_state(frame, frames, state, name)
+            states = {sid: v if v in ('on', 'off') else frame.known_state
+                      for sid, v in states.items()}
+        press = [sid for sid in present if states[sid] != frame.motion]
+        if not press:
+            plural = self.lex.appliances[frame.appliance].get('plural')
+            return [], [self.say(f'already_{frame.motion}', Appliance=cap(name),
+                                 **{'is': self.say('is_many' if plural else 'is_one')})], []
+        return [{'intent': 'switch', 'appliance': frame.appliance, 'state': frame.motion,
+                 'switches': press}], [], []
+
+    def _do_wipe(self, frame):
+        frames, state = self._frames_state(frame)
+        if not self.body.get('wipe'):
+            raise Stop(self.refusal('cant_wipe'))
+        cloths = [o for o in self.lex.cloths()
+                  if self.world.known(o) and self.lex.pickable(o) and not self.behind(o)]
+        if not cloths:
+            raise Stop(self.refusal('no_cloth'))
+        place = frame.chosen_place
+        if place is None and frame.dest is not None:
+            if frame.dest.kind == 'place':
+                self.check_fuzzy(frame, frames, state, frame.dest, 'place')
+                place = frame.dest.value
+            elif frame.dest.kind == 'here':
+                place = self.world.speaker_place()
+        if place == 'here':
+            place = self.world.speaker_place()
+        spills = self.world.spills_at(place)
+        if frame.chosen is not None:
+            spills = list(frame.chosen)
+        elif place is None and len(spills) > 1 and not frame.every:
+            self.ask_spill(frame, frames, state, spills)
+        elif place is None and not spills:
+            self.ask_place(frame, frames, state, 'where_spill')
+        if place is not None:
+            self._reachable_place(place)
+        steps = []
+        for sid in spills:
+            spill = self.world.spills[sid]
+            steps.append({'intent': 'wipe', 'at': {'place': spill['place']},
+                          'surface': spill.get('surface', 'floor'), 'spill': sid})
+        if not steps:
+            # Nothing known there: wipe what the place stands for, or the floor by it.
+            surface = self.lex.place(place).get('surface') or 'floor'
+            steps.append({'intent': 'wipe', 'at': {'place': place}, 'surface': surface})
+        return steps, [], ['spill report'] if frame.report else []
+
+    def ask_spill(self, frame, frames, state, spills):
+        names = [self.lex.at(self.world.spills[sid]['place'], self.lang) for sid in spills]
+
+        def answer(words):
+            for kind, value in self.lex.answer_meanings(words):
+                if kind == 'ordinal' and value < len(spills):
+                    frame.chosen = [spills[value]]
+                    return self.resolve(frames, state)
+            for span in self.lex.scan(words, fuzzy=False):
+                if span.has('all'):
+                    frame.chosen = list(spills)
+                    return self.resolve(frames, state)
+                for place in span.values('place'):
+                    chosen = self.world.spills_at(place)
+                    if chosen:
+                        frame.chosen = chosen
+                        return self.resolve(frames, state)
+            return None
+        text = self.say('which_spill', choices=self.say('or').join(names))
+        raise Stop(self.ask(text, cap_first(names), answer, 'choice'))
+
+    def ask_state(self, frame, frames, state, name):
+        def answer(words):
+            meanings = {k for k, _ in self.lex.answer_meanings(words)}
+            spans = self.lex.scan(words, fuzzy=False)
+            cues = {v for s in spans for v in s.values('cue')}
+            if 'yes' in meanings or 'switch_on' in cues:
+                frame.known_state = 'on'
+            elif 'no' in meanings or cues & {'switch_off', 'close'}:
+                frame.known_state = 'off'
+            else:
+                return None
+            return self.resolve(frames, state)
+        raise Stop(self.ask(self.say('is_it_on', appliance=name), ['yes', 'no'], answer,
+                            'yesno'))
+
+    def _do_sort(self, frame):
+        frames, state = self._frames_state(frame)
+        place = frame.chosen_place
+        mention = frame.dest or frame.source
+        if place is None and mention is not None:
+            if mention.kind == 'place':
+                self.check_fuzzy(frame, frames, state, mention, 'place')
+                place = mention.value
+            elif mention.kind == 'here':
+                place = self.world.speaker_place()
+        if place in (None, 'here'):
+            self.ask_place(frame, frames, state, 'where_sort')
+        self._reachable_place(place)
+        there = self.things_at(place)
+        usable = [o for o in there if self.lex.pickable(o) and not self.behind(o)]
+        self.note_left_out([o for o in there if o not in usable])
+        step = {'intent': 'sort', 'at': {'place': place}}
+        if usable:
+            step['objects'] = usable[:int(self.settings.get('tidy_max_objects', 6))]
+        return [step], [], []
+
+    def _do_clear(self, frame):
+        """Put away what is at one place: "dining table saaf karo", "clear the table"."""
+        frames, state = self._frames_state(frame)
+        place = frame.source.value
+        self.check_fuzzy(frame, frames, state, frame.source, 'place')
+        if self.lex.place(place).get('room'):
+            frame.source = None
+            return self._do_put_away(frame)
+        there = [o for o in self.things_at(place) if not self.lex.never(o)
+                 and not self.lex.obj(o).get('confirm')]
+        away = [o for o in there if self.lex.obj(o).get('home')
+                and not self.same_place(self.lex.obj(o)['home'], place)]
+        usable = [o for o in away if self.lex.pickable(o) and not self.behind(o)]
+        self.note_left_out([o for o in away if o not in usable])
+        if not usable:
+            return [], [self.say('nothing_to_clear', at=self.lex.at(place, self.lang))], []
+        return self.moves_home(usable[:int(self.settings.get('tidy_max_objects', 6))]), [], []
+
+    def things_at(self, place):
+        return [o for o in self.lex.objects if self.same_place(self.world.where(o), place)]
+
+    def moves_home(self, oids):
+        steps = {}
+        for oid in oids:
+            steps.setdefault(self.lex.obj(oid)['home'], []).append(oid)
+        return [{'intent': 'move', 'objects': group, 'to': {'place': home}}
+                for home, group in steps.items()]
 
     def _do_teach_place(self, frame):
         if not self.body.get('teach_places'):
@@ -373,6 +553,8 @@ class Resolver:
         if place == 'here':
             return [{'intent': 'place_here', 'objects': oids}], [], risky
         self._reachable_place(place)
+        if self.lex.place(place).get('bin'):
+            risky += [f'throw {o}' for o in oids if self.lex.obj(o).get('home') != place]
         return [{'intent': 'move', 'objects': oids, 'to': {'place': place}}], [], risky
 
     def _do_give(self, frame):
@@ -408,20 +590,21 @@ class Resolver:
             classes = [m.value for m in frame.objects if m.kind == 'class']
             pool = ([o for c in classes for o in self.lex.members(c)] if classes
                     else list(self.lex.objects))
-            away = [o for o in pool
-                    if self.lex.obj(o).get('home') and self.world.where(o)
-                    and self.world.where(o) != self.lex.obj(o)['home']
-                    and self.lex.pickable(o) and not self.behind(o)
-                    and not self.lex.obj(o).get('confirm')]
+            if frame.source is not None and frame.source.kind == 'place':
+                pool = [o for o in pool
+                        if self.same_place(self.world.where(o), frame.source.value)]
+            out_of_place = [o for o in pool
+                            if self.lex.obj(o).get('home') and self.world.where(o)
+                            and self.world.where(o) != self.lex.obj(o)['home']
+                            and not self.lex.obj(o).get('confirm') and not self.lex.never(o)]
+            away = [o for o in out_of_place if self.lex.pickable(o) and not self.behind(o)]
+            if classes:
+                self.note_left_out([o for o in out_of_place if o not in away])
             away = away[:int(self.settings.get('tidy_max_objects', 6))]
             risky = []
             if not away:
                 return [], [self.say('nothing_to_tidy')], []
-        steps = {}
-        for oid in away:
-            steps.setdefault(self.lex.obj(oid)['home'], []).append(oid)
-        return ([{'intent': 'move', 'objects': group, 'to': {'place': home}}
-                 for home, group in steps.items()], [], risky)
+        return self.moves_home(away), [], risky
 
     # ----- things -----
 
@@ -466,6 +649,10 @@ class Resolver:
         if entry.get('never') and purpose != 'find':
             raise Stop(self.refusal(f'never_{entry["never"]}'))
         members = self.lex.members(cls)
+        many = fold_phrase(mention.words) in {fold_phrase(w) for w in entry.get('many', [])}
+        if many and purpose != 'find' and not any(self.world.where(o) for o in members):
+            raise Stop(Result(R.ANSWER, self.say('none_seen', thing=mention.words), self.lang,
+                              reason='none_seen'))
         known = [o for o in members if self.world.known(o)] or members
         if purpose == 'find':
             return known
@@ -477,12 +664,27 @@ class Resolver:
         if not usable:
             self.check_objects(frame, known[:1], offer=False)
             raise Stop(self.refusal('cant_pick', object=self.obj_name(known[0])))
+        left_out = [o for o in known if o not in usable and self.world.where(o)]
         if frame.every or entry.get('pair') or len(usable) == 1:
+            self.note_left_out(left_out if frame.every else [])
             return usable
         lying = self.lying_around(frame, entry, mention, usable)
+        if many and frame.dest is not None and not lying:
+            raise Stop(Result(R.ANSWER, self.say('nothing_to_tidy'), self.lang,
+                              reason='nothing_to_tidy'))
         if lying:
+            to = frame.chosen_place or frame.dest.value
+            self.note_left_out([o for o in left_out if self.world.where(o) != to])
             return lying
-        self.ask_which(frame, frames, state, usable[:int(self.settings.get('max_choices', 4))])
+        # Things with the same name are as good as each other: take the first.
+        distinct = []
+        for oid in usable:
+            if self.obj_name(oid) not in [self.obj_name(o) for o in distinct]:
+                distinct.append(oid)
+        if len(distinct) == 1:
+            return distinct
+        self.ask_which(frame, frames, state,
+                       distinct[:int(self.settings.get('max_choices', 4))])
 
     def lying_around(self, frame, entry, mention, usable):
         """Return the things out of place when a plural class word goes somewhere.
@@ -525,6 +727,7 @@ class Resolver:
                     key, fields = 'too_wide', {'object': name}
                 else:
                     key, fields = 'cant_pick', {'object': self.obj_name(oid)}
+                fields['is'] = self.is_word([oid])
                 self.offer_instead(frame, oid, key, self.say(key, **fields), offer)
             if self.behind(oid):
                 fixture = self.lex.place(where)['behind']

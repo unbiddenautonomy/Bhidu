@@ -21,7 +21,8 @@ from std_msgs.msg import String
 @pytest.mark.launch_test
 def generate_test_description():
     return LaunchDescription([
-        Node(package='bb_testing', executable='stub_servers', output='screen'),
+        Node(package='bb_testing', executable='stub_servers', output='screen',
+             parameters=[{'skip': ['/hmi/ask_user']}]),
         Node(package='bhidu_executive', executable='language_node', output='screen',
              parameters=[{'question_timeout': 2.0}]),
         launch_testing.actions.ReadyToTest(),
@@ -73,9 +74,11 @@ class TestLanguageNode(unittest.TestCase):
         self.assertEqual(result['goal']['steps'], [{'intent': 'dock'}])
         self.assertEqual(result['heard'], 'charge pe jao')
         self.assertTrue(self.wait(lambda: len(self.said) >= 2), f'said only {self.said}')
-        self.assertEqual(self.said[0], 'Theek hai, charge hone jaata hoon.')
+        self.assertEqual(result['say'], 'Theek hai, charge hone jaata hoon.')
+        # Hindi is spoken in Devanagari, for the Hindi voice.
+        self.assertEqual(self.said[0], 'ठीक है, चार्ज होने जाता हूँ.')
         # The stub executive answers UNSUPPORTED, and Bhidu says so.
-        self.assertEqual(self.said[1], 'Main abhi yeh nahi kar sakta.')
+        self.assertEqual(self.said[1], 'मैं अभी ये नहीं कर सकता.')
 
     def test_2_a_question_and_its_answer(self):
         self.say('bring me the remote')
@@ -88,10 +91,11 @@ class TestLanguageNode(unittest.TestCase):
             {'intent': 'fetch', 'objects': ['tv_remote'], 'to': {'person': 'nachi'}}])
 
     def test_3_refusals_and_pause_are_spoken(self):
-        self.say('meri dawai laao')
+        self.say('chaku laao')
         self.assertTrue(self.wait(lambda: self.results))
         self.assertEqual(self.results[0]['kind'], 'refusal')
-        self.assertIn('dawai', self.said[0])
+        self.assertIn('chaaku', self.results[0]['say'])
+        self.assertIn('चाकू', self.said[0])
         self.say('ruko')
         self.assertTrue(self.wait(lambda: len(self.results) >= 2))
         self.assertEqual(self.results[1]['control'], 'pause')

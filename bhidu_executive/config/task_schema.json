@@ -17,6 +17,10 @@
   "$defs": {
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
     "objects": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/id"}},
+    "at": {
+      "type": "object", "required": ["place"], "additionalProperties": false,
+      "properties": {"place": {"$ref": "#/$defs/id"}}
+    },
     "to": {
       "type": "object",
       "additionalProperties": false,
@@ -59,7 +63,21 @@
         {"properties": {"intent": {"const": "perform"}, "routine": {"$ref": "#/$defs/id"}},
          "required": ["intent", "routine"], "additionalProperties": false},
         {"properties": {"intent": {"const": "teach_place"}, "name": {"$ref": "#/$defs/id"}},
-         "required": ["intent", "name"], "additionalProperties": false}
+         "required": ["intent", "name"], "additionalProperties": false},
+        {"description": "Wipe a spill, or a surface, with the cloth. spill: a world memory id.",
+         "properties": {"intent": {"const": "wipe"}, "at": {"$ref": "#/$defs/at"},
+                        "surface": {"$ref": "#/$defs/id"}, "spill": {"$ref": "#/$defs/id"}},
+         "required": ["intent", "at", "surface"], "additionalProperties": false},
+        {"description": "Pick each thing at a place, show it and ask if it is trash. No objects: the camera finds them.",
+         "properties": {"intent": {"const": "sort"}, "at": {"$ref": "#/$defs/at"},
+                        "objects": {"$ref": "#/$defs/objects"}},
+         "required": ["intent", "at"], "additionalProperties": false},
+        {"description": "Press wall switches until the appliance is on or off. switches: the ones to press.",
+         "properties": {"intent": {"const": "switch"}, "appliance": {"$ref": "#/$defs/id"},
+                        "state": {"enum": ["on", "off"]},
+                        "switches": {"type": "array", "minItems": 1, "maxItems": 6,
+                                     "items": {"$ref": "#/$defs/id"}}},
+         "required": ["intent", "appliance", "state", "switches"], "additionalProperties": false}
       ]
     }
   }

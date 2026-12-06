@@ -1,0 +1,41 @@
+# Where things are in BotCore's DEMO living room (bb_sim/homes/living_room.yaml and
+# living_room_items.yaml), by lexicon place, as world memory would report them. The
+# switches, spills and lamp states are DEMO values too: on the robot, world memory and the
+# camera replace this file, and the switch layout comes from the measured boards.
+
+objects:
+  steel_thali_1: dining_table
+  steel_thali_2: dining_table
+  steel_thali_3: dining_table
+  ceramic_plate: dining_table
+  steel_glass: dining_table
+  paper_ball: coffee_table
+  juice_box: coffee_table
+  chips_wrapper: coffee_table
+  tv_remote: coffee_table
+  newspaper: coffee_table
+  kids_shoe_left: shoe_rack
+  kids_shoe_right: shoe_rack
+  sneaker_left: shoe_rack
+  slipper_left: shoe_rack
+  slipper_right: shoe_rack
+  duster: kitchen_counter
+
+# Spills to wipe: where (a lexicon place to drive to) and on what (floor or a surface).
+spills:
+  floor_by_sofa: {place: sofa, surface: floor}
+  dining_table_end: {place: dining_table, surface: dining_table}
+
+# Wall switches: the place to press them from, and whether what they run is on, off or
+# unknown (Bhidu asks). A rocker toggles, so Bhidu presses only to change the state.
+switches:
+  main_light: {board: switchboard, state: 'off'}
+  fan: {board: switchboard, state: 'off'}
+  lamp: {board: switchboard, state: 'off'}
+  tv_socket: {board: switchboard, state: 'off'}
+
+held: null
+tray: []
+battery: 80
+speaker_place: sofa
+busy: null

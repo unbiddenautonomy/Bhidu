@@ -37,10 +37,11 @@ class GoalChecker:
             for oid in step.get('objects', []):
                 if oid not in self.lex.objects and oid not in SPECIAL_OBJECTS:
                     errors.append(f'{where}: unknown object {oid}')
-            to = step.get('to') or {}
-            for key, table in (('place', self.lex.places), ('person', self.lex.people)):
-                if key in to and to[key] not in table:
-                    errors.append(f'{where}: unknown {key} {to[key]}')
+            for field in ('to', 'at'):
+                to = step.get(field) or {}
+                for key, table in (('place', self.lex.places), ('person', self.lex.people)):
+                    if key in to and to[key] not in table:
+                        errors.append(f'{where}: unknown {key} {to[key]}')
             if 'from' in step and step['from'] not in self.lex.places:
                 errors.append(f'{where}: unknown place {step["from"]}')
             if 'fixture' in step and step['fixture'] not in self.lex.fixtures:
@@ -49,6 +50,17 @@ class GoalChecker:
                 errors.append(f'{where}: unknown routine {step["routine"]}')
             if 'preset' in step and step['preset'] not in body.get('arm_presets', []):
                 errors.append(f'{where}: unknown arm preset {step["preset"]}')
+            if 'appliance' in step:
+                entry = self.lex.appliances.get(step['appliance'])
+                if entry is None:
+                    errors.append(f'{where}: unknown appliance {step["appliance"]}')
+                else:
+                    for sid in step.get('switches', []):
+                        if sid not in (entry.get('switches') or []):
+                            errors.append(f'{where}: {sid} does not run {step["appliance"]}')
+            surface = step.get('surface')
+            if surface and surface != 'floor' and surface not in self.lex.surfaces():
+                errors.append(f'{where}: unknown surface {surface}')
         return errors
 
     def check(self, goal):

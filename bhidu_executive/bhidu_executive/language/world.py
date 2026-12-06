@@ -19,6 +19,8 @@ class StaticWorld:
     battery_percent: float = None
     speaker: str = None             # lexicon place of the person speaking
     busy_with: str = None           # what the running task is doing, in words
+    spills: dict = field(default_factory=dict)    # spill id -> {place, surface}
+    switches: dict = field(default_factory=dict)  # switch id -> {board, state: on/off/unknown}
 
     @classmethod
     def load(cls, path, **changes):
@@ -33,7 +35,9 @@ class StaticWorld:
                    tray_objects=list(data.get('tray') or []),
                    battery_percent=data.get('battery'),
                    speaker=data.get('speaker_place'),
-                   busy_with=data.get('busy'))
+                   busy_with=data.get('busy'),
+                   spills={k: dict(v) for k, v in (data.get('spills') or {}).items()},
+                   switches={k: dict(v) for k, v in (data.get('switches') or {}).items()})
 
     def where(self, oid):
         return self.locations.get(oid)
@@ -55,3 +59,11 @@ class StaticWorld:
 
     def busy(self):
         return self.busy_with
+
+    def spills_at(self, place=None):
+        """Spill ids, at a place (or on its surface) when one is given."""
+        return [sid for sid, spill in self.spills.items()
+                if place is None or place in (spill.get('place'), spill.get('surface'))]
+
+    def switch(self, sid):
+        return self.switches.get(sid)

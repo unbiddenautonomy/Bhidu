@@ -61,7 +61,9 @@ class LanguageToGoal:
         if self.pending is None:
             return None
         lang, self.pending = self.pending_lang, None
-        return Result(R.ANSWER, self.lex.phrase('gave_up', lang), lang, reason='timeout')
+        result = Result(R.ANSWER, self.lex.phrase('gave_up', lang), lang, reason='timeout')
+        result.speak = self.lex.speakable(result.say, lang)
+        return result
 
     def languages(self, text, words, lang=''):
         """Return the reply language (en or hi) and the goal's language label."""
@@ -113,6 +115,7 @@ class LanguageToGoal:
             objects = [o for s in result.goal['steps'] for o in s.get('objects', [])]
             if objects:
                 self.last_objects = objects
+        result.speak = self.lex.speakable(result.say, result.lang)
         return result
 
     def _not_understood(self, lang):

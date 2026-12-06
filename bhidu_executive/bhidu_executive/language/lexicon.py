@@ -13,17 +13,20 @@ question before acting on.
 from dataclasses import dataclass, field
 import difflib
 import os
+import re
 
-from bhidu_executive.language.text import fold_phrase
+from bhidu_executive.language.text import fold, fold_phrase, tokens
 import yaml
 
 ENTITY_KINDS = ('object', 'class', 'place', 'fixture', 'appliance', 'person')
 # grammar.yaml lists that are a single kind of word: (yaml key, meaning kind)
+ROMAN_WORD = re.compile(r"[A-Za-z][A-Za-z']*")
+PUNCTUATION = '.,!?;:"()[]{}'
 WORD_LISTS = (
     ('fillers', 'filler'), ('then', 'then'), ('also', 'also'), ('all', 'all'), ('me', 'me'),
     ('here', 'here'), ('pronouns', 'pronoun'), ('arm', 'arm'), ('cold', 'cold'),
-    ('to_after', 'to_after'), ('to_before', 'to_before'), ('from_after', 'from_after'),
-    ('from_before', 'from_before'),
+    ('spill', 'spill'), ('to_after', 'to_after'), ('to_before', 'to_before'),
+    ('from_after', 'from_after'), ('from_before', 'from_before'),
 )
 
 
@@ -64,7 +67,7 @@ class Span:
 
 class Lexicon:
 
-    def __init__(self, lexicon, grammar, phrases, settings):
+    def __init__(self, lexicon, grammar, phrases, settings, devanagari=None):
         self.objects = lexicon.get('objects') or {}
         self.classes = lexicon.get('classes') or {}
         self.places = lexicon.get('places') or {}
@@ -75,6 +78,10 @@ class Lexicon:
         self.phrases = phrases
         self.settings = settings
         self.body = settings.get('body') or {}
+        devanagari = devanagari or {}
+        self.devanagari = dict(devanagari.get('english') or {})
+        self.devanagari.update(devanagari.get('hindi') or {})
+        self.written = set()   # every word of every phrase, as written in the YAML
         self.default_person = next(
             (pid for pid, p in self.people.items() if p.get('default')),
             next(iter(self.people), 'person'))
@@ -98,6 +105,9 @@ class Lexicon:
                 self._add(said, 'liquid', kind)
         self.max_len = max(len(k) for k in self.index)
         self.answers = {}
+        answer_words = list(grammar.get('yes') or []) + list(grammar.get('no') or [])
+        answer_words += [w for words in grammar.get('ordinals') or [] for w in words]
+        self.written.update(w for said in answer_words for w in str(said).lower().split())
         for said in grammar.get('yes') or []:
             self.answers.setdefault(fold_phrase(said), []).append(('yes', None))
         for said in grammar.get('no') or []:
@@ -114,9 +124,12 @@ class Lexicon:
                  for name in ('lexicon', 'grammar', 'phrases', 'language')}
         settings = dict(parts['language'])
         settings.update(overrides)
-        return cls(parts['lexicon'], parts['grammar'], parts['phrases'], settings)
+        script = os.path.join(folder, 'devanagari.yaml')
+        devanagari = load_yaml(script) if os.path.isfile(script) else {}
+        return cls(parts['lexicon'], parts['grammar'], parts['phrases'], settings, devanagari)
 
     def _add(self, said, kind, value):
+        self.written.update(w.strip(PUNCTUATION) for w in str(said).lower().split())
         key = fold_phrase(str(said))
         if not key:
             return
@@ -195,6 +208,14 @@ class Lexicon:
     def place(self, pid):
         return self.places.get(pid) or {}
 
+    def surfaces(self):
+        """Return the furniture tops places stand for, such as dining_table."""
+        return {p['surface'] for p in self.places.values() if p.get('surface')}
+
+    def cloths(self):
+        """Return the objects Bhidu wipes with."""
+        return [oid for oid, o in self.objects.items() if o.get('cloth')]
+
     def members(self, cls):
         return [oid for oid, o in self.objects.items() if o.get('class') == cls]
 
@@ -226,8 +247,28 @@ class Lexicon:
         return ', '.join(names[:-1]) + word + names[-1]
 
     def objects_text(self, oids, lang):
-        return self.join([self.name('object', o, lang) if o in self.objects
-                          else self.say_unknown_object(o, lang) for o in oids], lang)
+        """Name things for a reply: a pair by its pair name, alike things as "the thalis"."""
+        pair_of = {}
+        for cls, entry in self.classes.items():
+            both = [o for o in oids if self.obj(o).get('class') == cls]
+            if entry.get('pair') and entry.get(lang) and len(both) > 1:
+                pair_of.update({o: entry[lang] for o in both})
+        groups = {}
+        for oid in oids:
+            if oid in pair_of:
+                name = pair_of[oid]
+            elif oid in self.objects:
+                name = self.name('object', oid, lang)
+            else:
+                name = self.say_unknown_object(oid, lang)
+            groups.setdefault(name, []).append(oid)
+        names = []
+        for name, group in groups.items():
+            entry = self.obj(group[0])
+            if len(group) > 1 and group[0] not in pair_of:
+                name = entry.get(f'many_{lang}') or entry.get('many_en') or name
+            names.append(name)
+        return self.join(names, lang)
 
     def say_unknown_object(self, oid, lang):
         return {'en': 'that', 'hi': 'woh'}.get(lang, 'that') if oid == 'on_tray' else oid
@@ -241,3 +282,36 @@ class Lexicon:
             raise KeyError(f'no phrase "{key}" in phrases.yaml')
         text = entry.get(lang) or entry.get('en')
         return text.format(**fields)
+
+    # ----- speech -----
+
+    def speakable(self, text, lang):
+        """Write a Hindi reply in Devanagari for the Hindi voice; other text is unchanged."""
+        if lang != 'hi' or not self.devanagari:
+            return text
+        return ROMAN_WORD.sub(lambda m: self.devanagari.get(m.group().lower(), m.group()), text)
+
+    def known_words(self):
+        """Return the folded form of every word in every phrase the scanner knows."""
+        keys = list(self.index) + list(self.answers)
+        return {word for key in keys for word in key}
+
+    def vocabulary(self, candidates=None):
+        """Return the words a speech recogniser should listen for.
+
+        With no candidates: every word as written in the YAML, plus the Devanagari of
+        those in devanagari.yaml. With candidates, such as a recogniser model's own word
+        list in any script: the ones that fold to a word Bhidu knows, so "पानी", "paani"
+        and "pani" all count.
+        """
+        if candidates is None:
+            words = {w for w in self.written if w}
+            words.update(self.devanagari[w] for w in list(words) if w in self.devanagari)
+            return sorted(words)
+        known = self.known_words()
+        out = []
+        for word in candidates:
+            parts = tokens(word)
+            if parts and all(fold(p) in known for p in parts):
+                out.append(word)
+        return out

@@ -47,11 +47,15 @@ class Frame:
     name: str = None                # teach_place
     every: bool = False             # dono, sab, both: all the matching things
     cold: bool = False
+    spill: bool = False             # a spill word was said
+    report: bool = False            # only a spill was said, with no command: offer to wipe
     unknown: list = field(default_factory=list)   # unknown words, as said
     # Filled in by answers to Bhidu's questions.
     chosen: list = None             # object ids
     chosen_place: str = None
     confirmed_words: bool = False
+    known_state: str = None         # on or off, when the person said what a switch is now
+    more_appliances: list = field(default_factory=list)
 
 
 class GrammarBackend:
@@ -74,7 +78,7 @@ class GrammarBackend:
                 frames[-1].words += ' ' + frame.words
                 continue
             frames.append(frame)
-        return frames
+        return self._absorb_sort(frames)
 
     @staticmethod
     def _carries_on(first, then):
@@ -87,6 +91,25 @@ class GrammarBackend:
                 and then.intent == 'move' and then.dest is not None
                 and then.dest.kind == 'place'
                 and all(m.kind == 'pronoun' for m in then.objects))
+
+    @staticmethod
+    def _absorb_sort(frames):
+        """Make one sort step of a command that sorts, whatever else it says on the way.
+
+        "Coffee table ki cheezein uthao aur poochho kachra hai kya" is one sort of the coffee
+        table, not a tidy-up followed by a sort.
+        """
+        sort = next((f for f in frames if f.intent == 'sort'), None)
+        if sort is None or len(frames) == 1:
+            return frames
+        others = [f for f in frames if f is not sort]
+        if not all(f.intent in ('sort', 'put_away', 'clear', 'move', 'unknown', 'find')
+                   or f.refusal == 'unknown_word' for f in others):
+            return frames
+        for f in others:
+            sort.dest = sort.dest or f.dest or f.source
+            sort.words = f'{f.words} {sort.words}'
+        return [sort]
 
     # ----- splitting -----
 
@@ -138,6 +161,9 @@ class GrammarBackend:
         entities = [s for s in spans if s.kinds() & entity_kinds]
         has_arm = any(s.has('arm') for s in spans)
         liquids = {v for s in spans for v in s.values('liquid')}
+        spill = any(s.has('spill') for s in spans)
+        has_things = any((s.has('object') or s.has('class')) and not s.has('liquid')
+                         for s in spans)
 
         if 'teach' in cues:
             name = [w for s in spans for w in s.words.split() if w not in TEACH_WORDS
@@ -161,13 +187,23 @@ class GrammarBackend:
         if 'dock' in cues:
             frame.intent = 'dock'
             return frame
-        appliance = next((v for s in entities for v in s.values('appliance')), None)
-        if appliance and cues & {'switch_on', 'switch_off', 'close', 'open', 'ignite'}:
-            frame.intent, frame.appliance = 'appliance', appliance
+        if 'sort' in cues:
+            frame.intent = 'sort'
+            frame.dest, frame.source = self._places(spans, cues)
+            return frame
+        appliances = [v for s in entities for v in s.values('appliance')]
+        if appliances and cues & {'switch_on', 'switch_off', 'close', 'open', 'ignite'}:
+            frame.intent, frame.appliance = 'appliance', appliances[0]
+            frame.more_appliances = appliances[1:]   # "the main light and the fan"
             frame.motion = 'off' if cues & {'switch_off', 'close'} else 'on'
             return frame
         if 'ignite' in cues:
             return self._refuse(frame, 'cant_fire')
+        if 'wipe' in cues or (spill and not has_things and (
+                cues & {'put_away', 'sweep', 'pick_up'} or not cues)):
+            frame.intent, frame.spill, frame.report = 'wipe', spill, spill and not cues
+            frame.dest, frame.source = self._places(spans, cues)
+            return frame
         if 'other' in liquids:
             return self._refuse(frame, 'cant_open_drink')
         if 'pour' in cues or ('water' in liquids and 'put' in cues):
@@ -194,7 +230,9 @@ class GrammarBackend:
 
         frame.objects = self._objects(spans)
         frame.dest, frame.source = self._places(spans, cues)
-        if not frame.objects and not frame.unknown and cues & {'put', 'give', 'carry'} \
+        if 'throw' in cues and frame.dest is None and 'dustbin' in self.lex.places:
+            frame.dest = Mention('place', 'dustbin', '')
+        if not frame.objects and not frame.unknown and cues & {'put', 'give', 'carry', 'throw'} \
                 and not cues & {'go', 'come'}:
             frame.objects = [Mention('pronoun', None, '')]  # "bed pe rakh do": put it there
         if 'find' in cues:
@@ -203,7 +241,10 @@ class GrammarBackend:
         if frame.objects:
             return self._with_objects(frame, cues)
         if 'put_away' in cues:
-            frame.intent = 'put_away'
+            # "Dining table saaf karo": put away what is on it.
+            place = frame.source or frame.dest
+            frame.intent = 'clear' if place and place.kind == 'place' else 'put_away'
+            frame.source = place if frame.intent == 'clear' else None
             return frame
         if 'come' in cues or ('go' in cues and frame.dest and frame.dest.kind == 'here'):
             frame.intent = 'come_here'
@@ -219,13 +260,17 @@ class GrammarBackend:
     def _with_objects(self, frame, cues):
         dest = frame.dest
         pronoun_only = all(m.kind == 'pronoun' for m in frame.objects)
-        if 'put_away' in cues:
+        if 'throw' in cues:
+            frame.intent = 'move'
+        elif 'put_away' in cues:
             frame.intent = 'put_away'
         elif 'fetch' in cues:
             frame.intent = 'fetch'
         elif 'give' in cues:
             frame.intent = 'give' if pronoun_only and not (dest and dest.kind == 'place') \
                 else 'fetch'
+        elif 'carry' in cues and dest is None and 'put' not in cues:
+            frame.intent = 'put_away'   # "plates le jao", "take the plates": to where they go
         elif cues & {'put', 'carry'}:
             frame.intent = 'place_here' if (dest and dest.kind == 'here') or (
                 dest is None and pronoun_only and 'put' in cues) else 'move'

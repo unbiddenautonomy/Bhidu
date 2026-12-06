@@ -4,9 +4,12 @@ Language to goal beyond the corpus.
 Spelling, the safety rules over the whole lexicon, the conversation's rules and the goal check.
 """
 import copy
+import difflib
 import os
+import re
 
 from bhidu_executive.language import results as R
+from bhidu_executive.language import vocabulary
 from bhidu_executive.language.dialogue import LanguageToGoal
 from bhidu_executive.language.goal import GoalChecker
 from bhidu_executive.language.lexicon import config_dir, Lexicon, load_yaml
@@ -93,16 +96,28 @@ def test_nothing_goes_behind_a_door_this_body_cannot_open(place):
 
 def test_every_object_and_place_has_names_to_say():
     for oid, entry in LEXICON.objects.items():
-        assert entry.get('say') and entry.get('en') and entry.get('hi'), oid
+        # Alike things, such as three steel thalis, go by their class word alone.
+        assert (entry.get('say') or entry.get('class') in LEXICON.classes) \
+            and entry.get('en') and entry.get('hi'), oid
     for pid, entry in LEXICON.places.items():
         assert entry.get('en') and entry.get('at_en'), pid
 
 
-def test_homes_and_world_places_are_known_places():
+@pytest.mark.parametrize('name', ['bedroom_suite', 'living_room'])
+def test_homes_and_world_places_are_known_places(name):
+    world = load_yaml(os.path.join(config_dir(), 'worlds', f'{name}.yaml'))
     for oid, entry in LEXICON.objects.items():
         assert entry.get('home') is None or entry['home'] in LEXICON.places, oid
-    for oid, place in WORLD['objects'].items():
+        assert entry.get('after_use') is None or entry['after_use'] in LEXICON.places, oid
+    for oid, place in world['objects'].items():
         assert oid in LEXICON.objects and place in LEXICON.places, oid
+    for sid, spill in (world.get('spills') or {}).items():
+        assert spill['place'] in LEXICON.places, sid
+        assert spill['surface'] == 'floor' or spill['surface'] in LEXICON.surfaces(), sid
+    switches = {s for a in LEXICON.appliances.values() for s in a.get('switches') or []}
+    for sid, switch in (world.get('switches') or {}).items():
+        assert sid in switches and switch['board'] in LEXICON.places, sid
+        assert switch['state'] in ('on', 'off', 'unknown'), sid
 
 
 # ----- the conversation -----
@@ -205,3 +220,77 @@ def test_goal_check_refuses_bad_shapes_and_unknown_names():
         {'intent': 'perform', 'routine': 'moonwalk'}]})
     with pytest.raises(ValueError):
         CHECKER.check({'steps': [{'intent': 'dock'}]})
+
+
+# ----- speech -----
+
+DEVANAGARI = load_yaml(os.path.join(config_dir(), 'devanagari.yaml'))
+ROMAN = re.compile(r'[A-Za-z]')
+
+
+def hindi_reply_words():
+    """Every Roman word a Hindi reply can be made of: phrases and Hindi names."""
+    texts = [entry['hi'] for entry in LEXICON.phrases.values()
+             if isinstance(entry, dict) and isinstance(entry.get('hi'), str)]
+    for table in (LEXICON.objects, LEXICON.classes, LEXICON.places, LEXICON.fixtures,
+                  LEXICON.appliances, LEXICON.people):
+        for entry in table.values():
+            texts += [v for k, v in entry.items()
+                      if (k == 'hi' or k.endswith('_hi')) and isinstance(v, str)]
+    words = set()
+    for text in texts:
+        words.update(w.lower() for w in re.findall(r"[A-Za-z']+", re.sub(r'{[^}]*}', ' ', text)))
+    return sorted(words)
+
+
+def test_every_word_of_a_hindi_reply_can_be_written_in_devanagari():
+    missing = [w for w in hindi_reply_words() if w not in LEXICON.devanagari]
+    assert not missing, f'add these to devanagari.yaml: {missing}'
+
+
+@pytest.mark.parametrize('roman, devanagari', sorted(DEVANAGARI['hindi'].items()))
+def test_devanagari_reads_back_as_its_roman_word(roman, devanagari):
+    back = fold(transliterate(devanagari).lower())
+    assert difflib.SequenceMatcher(None, fold(roman), back).ratio() >= 0.6, back
+
+
+def test_hindi_replies_are_spoken_in_devanagari_and_english_as_is():
+    hindi = talk().handle('remote laao')
+    assert hindi.say == 'TV ka remote ya AC ka remote?'
+    assert hindi.speak == 'टीवी का रिमोट या एसी का रिमोट?'
+    assert hindi.to_dict()['speak'] == hindi.speak
+    english = talk().handle('bring me the remote')
+    assert english.speak == english.say and 'speak' not in english.to_dict()
+    timeout = talk()
+    timeout.handle('remote laao')
+    assert not ROMAN.search(timeout.timeout().speak)
+
+
+@pytest.mark.parametrize('command', [
+    'charge pe jao', 'meri dawai laao', 'fridge se thanda paani laao', 'kapde samet do',
+    'battery kitni hai', 'thoda naach ke dikhao', 'मुझे चॉकलेट दो', 'ruko', 'kuch bhi nahi',
+])
+def test_no_roman_letters_left_in_spoken_hindi(command):
+    result = talk().handle(command)
+    assert result.lang == 'hi', result.say
+    assert not ROMAN.search(result.speak), result.speak
+
+
+def test_vocabulary_lists_every_word_in_both_scripts():
+    words = LEXICON.vocabulary()
+    for word in ('paani', 'पानी', 'remote', 'रिमोट', 'laao', 'ruko', 'bring', 'yes', 'haan'):
+        assert word in words, word
+
+
+def test_vocabulary_keeps_the_words_of_a_model_list_that_bhidu_knows():
+    model = ['<eps>', '!SIL', '[unk]', 'पानी', 'लाओ', 'pani', 'रिमोट', 'the', 'bring',
+             'कपड़े', 'समेट', 'xylophone', 'अंतरिक्ष']
+    assert LEXICON.vocabulary(model) == ['पानी', 'लाओ', 'pani', 'रिमोट', 'the', 'bring',
+                                         'कपड़े', 'समेट']
+
+
+def test_vocabulary_command_reads_a_words_txt(tmp_path, capsys):
+    words = tmp_path / 'words.txt'
+    words.write_text('<eps> 0\nपानी 1\nxylophone 2\nlaao 3\n', encoding='utf-8')
+    vocabulary.main([str(words)])
+    assert capsys.readouterr().out.split() == ['पानी', 'laao']

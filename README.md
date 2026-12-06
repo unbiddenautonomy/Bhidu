@@ -9,7 +9,7 @@ It builds in the same ROS 2 Jazzy workspace as BotCore. `botcore.repos` names th
 | Package | Holds | State |
 |---|---|---|
 | `bhidu_bringup` | Launch files that add autonomous mode | Mock robot in autonomous mode |
-| `bhidu_executive` | Language to goal, task executive | Language to goal for typed and spoken commands; the executive is still a stub |
+| `bhidu_executive` | Language to goal, task executive, virtual home | Typed and spoken commands become tasks; the executive plans them as BotCore skill calls and runs them in a virtual home |
 | `bhidu_voice` | Voice pipeline: speech to text, text to speech, stop words | Speech baseline |
 | `bhidu_learned_skills` | Learned skill server and its monitor | Empty |
 | `bhidu_perception_gpu` | GPU perception plugins | Empty |
@@ -33,6 +33,14 @@ colcon test --executor sequential --packages-select-regex 'bhidu_.*' && colcon t
 ```bash
 ros2 launch bhidu_bringup mock_robot_auto.launch.py
 ros2 run bhidu_executive say_to_bhidu "fridge se thanda paani laao"   # in a second terminal
+```
+
+## Try a task with no robot
+
+```bash
+ros2 launch bhidu_executive virtual_home.launch.py           # BotCore's DEMO living room
+ros2 run bhidu_executive say_to_bhidu "plates le jao"        # in a second terminal
+ros2 topic echo /virtual_home/state                          # where things are now
 ```
 
 ## CI

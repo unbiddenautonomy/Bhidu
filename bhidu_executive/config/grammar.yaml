@@ -12,8 +12,9 @@ cues:
         chhod do, chhod aao]
   carry: [le jao, le ja, le chalo, pahuncha do, pahunchao, take, carry, move]
   pick_up: [utha lo, uthao, utha, uthalo, utha ke, uthake, pick up, pick]
-  put_away: [samet do, samet lo, sameto, tidy, tidy up, clean up, put away, away, hata do, hatao,
-             jagah pe rakh do, apni jagah rakh do, saaf karo, saaf kar do]
+  put_away: [samet do, samet lo, sameto, tidy, tidy up, clean, clean up, put away, away, hata do, hatao,
+             jagah pe rakh do, apni jagah rakh do, saaf karo, saaf kar do, khaali karo,
+             khaali kar do, clear, clear up, clear off, uthake rakh do]
   go: [jao, ja, chale jao, chalo, go, go to, move to, head to, drive to]
   come: [aao, aa jao, idhar aao, yahan aao, come, come here, paas aao]
   find: [kahan hai, kahan hain, kidhar hai, kahan rakha hai, kahan pada hai, where is, where are,
@@ -46,6 +47,17 @@ cues:
   switch_off: [band karo, band kar do, off karo, off kar do, switch off, turn off, bujha do,
                bujhao]
   sweep: [jhaadu, jhadu, pocha, pochha, sweep, mop, safai karo]
+  # Wiping with the cloth: a table or a spill. "Saaf karo" with a spill word wipes too.
+  wipe: [ponchho, ponchh do, ponch do, ponchh lo, pochho, pochh do, pochh lo, poch do, wipe,
+         wipe up, wipe off, wipe down, kapde se saaf karo, kapde se saaf kar do]
+  # Into the dustbin. Bhidu asks first for a thing that isn't trash.
+  throw: [phenk do, phenko, phenk, phenk dena, fenk do, fenko, phek do, phekdo, throw,
+          throw away, throw out, bin it, kachre mein daal do, dustbin mein daal do]
+  # Pick each thing, show it and ask whether it is trash.
+  sort: [ek ek karke, ek ek kar ke, ek ek karke dikhao, one by one, each item, each thing,
+         har cheez, har ek cheez, mujhse poochho, mujhse puchho, mujhse poochh ke, poochh ke, puchh ke, poochh kar, poochho, puchho, poochiye,
+         ask me, sort, sort out, chhaanto, chhanto, which is trash, which ones are trash,
+         is it trash, kya kachra hai, kaunsa kachra hai, kachra hai ya nahi]
   teach: [yaad rakho, remember, naam hai, call this, ka naam rakho, jagah ka naam, ka naam]
 
 # Words with no meaning for the command.
@@ -70,6 +82,10 @@ liquids:
   water: [paani, pani, water, drinking water]
   other: [chai, coffee, tea, doodh, milk, juice, sharbat, lassi, soup]
 cold: [thanda, thandi, cold, chilled]
+# Something spilled: the step wipes it. Said alone ("sofa ke paas paani gira hai"), Bhidu
+# offers to wipe it.
+spill: [spill, spills, spilled, spilt, gira hua, gira hai, gir gaya, gir gayi, giri hui, giri hai,
+        kuch gira, paani gira, paani gir gaya, daag, stain, mess, geela, gila, spill hua]
 
 # Where a place word points. "fridge ke paas" (to) and "fridge se" (from).
 to_after: [ke paas, ke pass, mein, me, mai, pe, par, pr, tak, ke upar, ke andar, ki taraf, ke andar]
@@ -93,4 +109,5 @@ hindi_markers: [hai, hain, ko, ka, ki, ke, se, mein, pe, par, karo, kar, laao, j
                 kitni, kitna, thoda, zara, na, yaar, dono, pehle, uthao, rakh, rakho, de, le,
                 hilao, naacho, ho, hoon, bas, chalo, utaro, dhundo, kholo, band, chalu, sab, ji, utha,
                 lo, daal, daalo, samet, laao, lao, la, khaali, kahan, mat, pe, jala, jalao, lagao, pilao,
-                hata, karna, wala, wali, kuch, kitne, idhar, yahan, mujhko, humko]
+                hata, karna, wala, wali, kuch, kitne, idhar, yahan, mujhko, humko, phenk, phenko,
+                ponchho, poochho, gira, giri, kachra, joote, jhaadu]
