@@ -23,6 +23,7 @@ English, Hindi in Devanagari, and Hinglish in Latin letters all go the same way:
 4. **Frames.** Ordered rules in `grammar.py` turn each step into a frame: an intent and the raw mentions of things, places and people.
 5. **Resolve.** `resolver.py` looks each mention up in the home: which remote, where the speaker is, whether Bhidu may carry it. Too many matches, an unknown place or a risky thing is a question. A thing on the never list (medicine, knives and scissors) is a refusal that says where it is. A skill the body doesn't have yet (doors, taking from a hand) is a refusal, and a flag in `language.yaml` turns it into a task when the skill lands.
 6. **Goal.** The steps are checked against the schema and the lexicon before they are sent. Bhidu answers in the language it was spoken to in.
+7. **Reply.** Replies are composed in Roman script, which logs, tests and the phone page show. A Hindi reply is spoken in Devanagari (`devanagari.yaml`), because the voice node sends only Devanagari text to the Hindi voice.
 
 "Ruko", "stop" and the other pause words are checked before anything else, even while Bhidu waits for an answer, and switch the supervisor to manual.
 
@@ -33,6 +34,7 @@ English, Hindi in Devanagari, and Hinglish in Latin letters all go the same way:
 | `config/phrases.yaml` | Everything Bhidu says, in English and Hindi |
 | `config/language.yaml` | When to confirm, step and choice limits, and what this body can do |
 | `config/task_schema.json` | The `RunTask` goal schema |
+| `config/devanagari.yaml` | How each word of a Hindi reply is written in Devanagari, for the Hindi voice |
 | `config/worlds/bedroom_suite.yaml` | Where things are in the simulated bedroom suite, until world memory publishes `/perceive/objects` |
 
 The household words live in YAML so that a new thing, place or spelling is a one-line change. Python holds only the rules.
@@ -55,6 +57,15 @@ ros2 topic echo /plan/language_result   # every result as JSON
 ```
 
 `say_to_bhidu` publishes a `Heard` message as typed text, which is what the speech-to-text node publishes for speech.
+
+The speech recogniser listens best for only the words Bhidu knows:
+
+```bash
+python3 -m bhidu_executive.language.vocabulary                         # every word, Roman and Devanagari
+python3 -m bhidu_executive.language.vocabulary model/graph/words.txt   # the model's words that Bhidu knows
+```
+
+In Python, `Lexicon.load().vocabulary(model_words)` does the same. A model word in any script counts when it folds to a known word, so "पानी", "paani" and "pani" all match.
 
 ## Tests
 

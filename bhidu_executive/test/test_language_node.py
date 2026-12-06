@@ -73,9 +73,11 @@ class TestLanguageNode(unittest.TestCase):
         self.assertEqual(result['goal']['steps'], [{'intent': 'dock'}])
         self.assertEqual(result['heard'], 'charge pe jao')
         self.assertTrue(self.wait(lambda: len(self.said) >= 2), f'said only {self.said}')
-        self.assertEqual(self.said[0], 'Theek hai, charge hone jaata hoon.')
+        self.assertEqual(result['say'], 'Theek hai, charge hone jaata hoon.')
+        # Hindi is spoken in Devanagari, for the Hindi voice.
+        self.assertEqual(self.said[0], 'ठीक है, चार्ज होने जाता हूँ.')
         # The stub executive answers UNSUPPORTED, and Bhidu says so.
-        self.assertEqual(self.said[1], 'Main abhi yeh nahi kar sakta.')
+        self.assertEqual(self.said[1], 'मैं अभी ये नहीं कर सकता.')
 
     def test_2_a_question_and_its_answer(self):
         self.say('bring me the remote')
@@ -91,7 +93,8 @@ class TestLanguageNode(unittest.TestCase):
         self.say('meri dawai laao')
         self.assertTrue(self.wait(lambda: self.results))
         self.assertEqual(self.results[0]['kind'], 'refusal')
-        self.assertIn('dawai', self.said[0])
+        self.assertIn('dawai', self.results[0]['say'])
+        self.assertIn('दवाइयाँ', self.said[0])
         self.say('ruko')
         self.assertTrue(self.wait(lambda: len(self.results) >= 2))
         self.assertEqual(self.results[1]['control'], 'pause')

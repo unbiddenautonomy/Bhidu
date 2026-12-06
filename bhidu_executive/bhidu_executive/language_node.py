@@ -2,7 +2,8 @@
 Language to goal on the robot.
 
 It reads what people say or type on /hmi/heard (bb_interfaces/Heard), answers on
-/hmi/say, and sends each task as one goal on /plan/run_task. "Ruko" and the other
+/hmi/say (Hindi in Devanagari, for the Hindi voice), and sends each task as one goal
+on /plan/run_task. "Ruko" and the other
 pause words switch the supervisor to manual, which stops all motion; "chalo" switches
 back to autonomous, and "rehne do" cancels the running task. While Bhidu waits for
 an answer to a question, the next thing heard is read as the answer, until
@@ -73,7 +74,7 @@ class LanguageNode(Node):
         except Exception as error:  # a bug in one command must not stop the node
             self.get_logger().error(f'could not handle "{text}": {error!r}')
             lang = 'hi' if msg.lang in ('hi', 'hinglish') else 'en'
-            self._say(self.talk.lex.phrase('say_another_way', lang))
+            self._say_phrase('say_another_way', lang)
             return
         self.get_logger().info(f'heard "{text}" ({msg.source}): {result.kind}')
         self._act(result, text)
@@ -103,7 +104,7 @@ class LanguageNode(Node):
     # ----- outputs -----
 
     def _act(self, result, text):
-        self._say(result.say)
+        self._say(result.speak or result.say)
         report = result.to_dict()
         report['heard'] = text
         self.result_pub.publish(String(data=json.dumps(report, ensure_ascii=False)))
@@ -117,12 +118,16 @@ class LanguageNode(Node):
         if text:
             self.say_pub.publish(String(data=text))
 
+    def _say_phrase(self, key, lang):
+        lex = self.talk.lex
+        self._say(lex.speakable(lex.phrase(key, lang), lang))
+
     def _send(self, result):
         if result.replace:
             self._cancel()
         if not self.run_task.wait_for_server(timeout_sec=2.0):
             self.get_logger().error('/plan/run_task has no server')
-            self._say(self.talk.lex.phrase('cant_perform', result.lang))
+            self._say_phrase('cant_perform', result.lang)
             return
         goal = RunTask.Goal(goal_json=json.dumps(result.goal, ensure_ascii=False))
         self.world.busy_with = result.say
@@ -148,7 +153,7 @@ class LanguageNode(Node):
             self.get_logger().info(f'task done: {result.detail}')
         elif result.code != SkillCode.PREEMPTED:
             self.get_logger().warning(f'task ended {name}: {result.detail}')
-            self._say(self.talk.lex.phrase('cant_perform', lang))
+            self._say_phrase('cant_perform', lang)
 
     def _control(self, action):
         if action == 'cancel':

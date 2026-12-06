@@ -27,9 +27,12 @@ class Result:
     control: str = None          # pause, resume, cancel
     replace: bool = False        # cancel the running task before sending this goal
     reason: str = ''             # the phrase key of a refusal, for tests and logs
+    speak: str = ''              # say, in Devanagari when Hindi: what the voice speaks
 
     def to_dict(self):
         out = {'kind': self.kind, 'say': self.say, 'lang': self.lang}
+        if self.speak and self.speak != self.say:
+            out['speak'] = self.speak
         if self.goal is not None:
             out['goal'] = self.goal
         if self.question is not None:
