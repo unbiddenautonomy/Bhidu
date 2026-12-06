@@ -167,3 +167,12 @@ def test_wav_file_source_feeds_the_pipeline(tmp_path):
 def test_transcript_defaults():
     t = Transcript('a', 0.5)
     assert t.lang == '' and t.extra == {}
+
+
+def test_word_lists_are_read_per_model(tmp_path, monkeypatch):
+    from bhidu_voice import models
+    monkeypatch.setenv('BHIDU_VOICE_MODELS', str(tmp_path))
+    assert models.read_grammar('m') is None
+    models.grammar_path('m').parent.mkdir(parents=True)
+    models.grammar_path('m').write_text('paani\nपानी\n\n', encoding='utf-8')
+    assert models.read_grammar('m') == ['paani', 'पानी']
