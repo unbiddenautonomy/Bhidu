@@ -1,0 +1,95 @@
+# Everything Bhidu says from language to goal, in English (en) and Hinglish in Roman
+# script (hi). {name} fields are filled in by the code. Edit freely; keep the fields.
+
+# What a step does, for "Okay, I'll ..." and for questions.
+do_fetch: {en: 'bring you {objects}', hi: 'aapko {objects} laata hoon'}
+do_fetch_to: {en: 'put {objects} {at}', hi: '{objects} {at} rakhta hoon'}
+do_move: {en: 'put {objects} {at}', hi: '{objects} {at} rakhta hoon'}
+do_give: {en: 'hand {objects} to you', hi: 'aapko {objects} deta hoon'}
+do_place_here: {en: 'put {objects} down here', hi: '{objects} yahan rakhta hoon'}
+do_go_to: {en: 'go to {place}', hi: '{place} ke paas jaata hoon'}
+do_come_here: {en: 'come to you', hi: 'aapke paas aata hoon'}
+do_find: {en: 'look for {objects}', hi: '{objects} dhoondhta hoon'}
+do_operate_open: {en: 'open {fixture}', hi: '{fixture} kholta hoon'}
+do_operate_close: {en: 'close {fixture}', hi: '{fixture} band karta hoon'}
+do_dock: {en: 'go and charge', hi: 'charge hone jaata hoon'}
+do_arm_stow: {en: 'fold my arm', hi: 'arm fold karta hoon'}
+do_arm_floor: {en: 'lower my arm', hi: 'arm neeche karta hoon'}
+do_arm_table: {en: 'raise my arm', hi: 'arm upar karta hoon'}
+do_perform_dance: {en: 'do a little dance', hi: 'thoda naachta hoon'}
+do_perform_wave: {en: 'wave hello', hi: 'haath hilaata hoon'}
+do_perform_namaste: {en: 'say namaste', hi: 'namaste karta hoon'}
+do_teach_place: {en: 'remember this spot as {name}', hi: 'is jagah ko {name} yaad rakhta hoon'}
+
+ack: {en: 'Okay, I''ll {plan}.', hi: 'Theek hai, {plan}.'}
+then: {en: ', then ', hi: ', phir '}
+and: {en: ' and ', hi: ' aur '}
+or: {en: ' or ', hi: ' ya '}
+
+# Questions.
+which: {en: '{choices}?', hi: '{choices}?'}
+which_thing: {en: 'Which thing do you mean?', hi: 'Kaunsi cheez?'}
+where_put: {en: 'Where should I put {objects}?', hi: '{objects} kahan rakhoon?'}
+where_go: {en: 'Where should I go?', hi: 'Kahan jaaun?'}
+where_you: {en: 'Where are you?', hi: 'Aap kahan ho?'}
+did_you_mean: {en: 'Did you mean {thing}?', hi: 'Kya aapka matlab {thing} hai?'}
+confirm: {en: 'Shall I {plan}?', hi: '{plan}, theek hai?'}
+replace_task: {en: 'Stop the current job and {plan} instead?',
+               hi: 'Abhi wala kaam chhod ke {plan}?'}
+offer_alt: {en: 'Shall I bring {objects} from {place} instead?',
+            hi: 'Kya main {place} se {objects} laaun?'}
+offer_remote: {en: 'Shall I bring you {objects}?', hi: 'Kya main aapko {objects} laaun?'}
+offer_search: {en: 'Shall I look for {objects}?', hi: 'Kya main {objects} dhoondhun?'}
+ask_again: {en: 'Sorry, {question}', hi: 'Maaf kijiye, {question}'}
+
+# Refusals.
+too_heavy: {en: '{object} is too heavy for me; I carry up to {grams} grams.',
+            hi: '{object} mere liye bahut bhaari hai; main {grams} gram tak utha sakta hoon.'}
+too_flat: {en: '{object} is lying flat {at}; I can''t pick it up yet.',
+           hi: '{object} {at} sapaat pada hai; abhi main use utha nahi sakta.'}
+too_wide: {en: '{object} is wider than my hand.', hi: '{object} mere haath se chauda hai.'}
+cant_pick: {en: 'I can''t pick up {object}.', hi: 'Main {object} nahi utha sakta.'}
+never_medicine: {en: 'I don''t handle medicines.', hi: 'Main dawaiyan nahi uthaata.'}
+never_sharp: {en: 'I don''t handle knives or scissors.', hi: 'Main chaaku ya kainchi nahi uthaata.'}
+it_is_at: {en: '{Object} {is} {at}.', hi: '{Object} {at} {is}.'}
+cant_open: {en: 'I can''t open {fixture} yet.', hi: 'Main abhi {fixture} nahi khol sakta.'}
+cant_close: {en: 'I can''t close {fixture} yet.', hi: 'Main abhi {fixture} band nahi kar sakta.'}
+cant_switch_on: {en: 'I can''t switch {appliance} on.', hi: 'Main {appliance} chalu nahi kar sakta.'}
+cant_switch_off: {en: 'I can''t switch {appliance} off.', hi: 'Main {appliance} band nahi kar sakta.'}
+cant_pour: {en: 'I can''t pour or carry open water.', hi: 'Main paani daal ya khula paani le ja nahi sakta.'}
+cant_open_drink: {en: 'I can''t carry open drinks.', hi: 'Main khule drinks nahi le ja sakta.'}
+cant_fold: {en: 'I can''t fold clothes.', hi: 'Main kapde tah nahi kar sakta.'}
+cant_bedsheet: {en: 'I can''t do bedsheets; the stack is too wide for my hand.',
+                hi: 'Main chaadar nahi badal sakta; woh mere haath ke liye bahut chaudi hai.'}
+cant_sweep: {en: 'I can''t sweep or mop.', hi: 'Main jhaadu pocha nahi kar sakta.'}
+cant_fire: {en: 'I don''t light fires.', hi: 'Main aag nahi jalaata.'}
+cant_receive: {en: 'Please put it on my tray.', hi: 'Kripya mere tray par rakh dijiye.'}
+cant_teach: {en: 'I can''t learn new places yet.', hi: 'Main abhi nayi jagah yaad nahi rakh sakta.'}
+cant_perform: {en: 'I can''t do that yet.', hi: 'Main abhi yeh nahi kar sakta.'}
+cant_perform_holding: {en: 'Not while I''m holding something.', hi: 'Haath mein kuch hai, abhi nahi.'}
+not_holding: {en: 'I''m not holding anything.', hi: 'Mere haath mein kuch nahi hai.'}
+too_many_steps: {en: 'One or two things at a time, please.', hi: 'Ek ya do kaam ek saath, please.'}
+unknown_word: {en: 'I don''t know a "{word}" yet.', hi: 'Mujhe "{word}" abhi nahi pata.'}
+nothing_to_tidy: {en: 'Everything is already in its place.', hi: 'Sab kuch apni jagah par hai.'}
+already_there: {en: '{Object} {is} already {at}.', hi: '{Object} pehle se {at} {is}.'}
+
+# Answers.
+battery: {en: 'Battery is at {percent} percent.', hi: 'Battery {percent} percent hai.'}
+battery_unknown: {en: 'I can''t read the battery right now.', hi: 'Abhi battery pata nahi chal rahi.'}
+doing: {en: 'I''m busy: {task}.', hi: 'Abhi yeh kar raha hoon: {task}.'}
+doing_nothing: {en: 'Nothing right now.', hi: 'Abhi kuch nahi.'}
+
+# Control.
+pause: {en: 'Stopping.', hi: 'Ruk gaya.'}
+resume: {en: 'Carrying on.', hi: 'Chalta hoon.'}
+cancel: {en: 'Okay, leaving it.', hi: 'Theek hai, chhod diya.'}
+
+# Not understood.
+not_understood: {en: 'Sorry, I didn''t get that. Say it again?',
+                 hi: 'Maaf kijiye, samajh nahi aaya. Phir se boliye?'}
+say_another_way: {en: 'Please say it another way.', hi: 'Kisi aur tarah boliye.'}
+gave_up: {en: 'Okay, leaving it.', hi: 'Theek hai, rehne dete hain.'}
+
+# Verb forms for it_is_at.
+is_one: {en: is, hi: hai}
+is_many: {en: are, hi: hain}
