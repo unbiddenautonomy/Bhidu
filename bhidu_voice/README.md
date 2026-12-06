@@ -20,7 +20,7 @@ Two small interfaces in `bhidu_voice/engines.py`, each engine chosen by name in 
 
 | Name | Kind | What it is | Licence |
 |---|---|---|---|
-| `vosk` | STT | Vosk small Indian English and small Hindi models, both run, the more confident wins. Optional `grammar` limits it to a word list | Apache-2.0 |
+| `vosk` | STT | Vosk small Indian English and small Hindi models, both run, the more confident wins. Held by default to each model's word list from Bhidu's lexicon (`bhidu_voice_fetch --grammar`, rerun when the lexicon changes); free without one | Apache-2.0 |
 | `whisper` | STT | faster-whisper, int8 on the CPU. `model` is a size (`base`, `small`) or the path of a CTranslate2 model, such as a converted Hinglish fine-tune. Language detection is held to English and Hindi | MIT |
 | `piper` | TTS | Piper voices `en_US-lessac-medium` and `hi_IN-pratham-medium`. Piper has no Indian English voice; `hi_IN` also has `priyamvada` and `rohan` | GPL-3.0 (piper1-gpl); voices have their own |
 | `espeak` | TTS | eSpeak NG, `en-in` and `hi`: robotic, tiny, a fallback | GPL-3.0 |
@@ -34,7 +34,8 @@ Hindi and Hinglish come out of the recognisers in Devanagari (Vosk Hindi, Whispe
 
 ```bash
 pip install -r bhidu_voice/requirements.txt     # in a venv, or --break-system-packages
-ros2 run bhidu_voice bhidu_voice_fetch           # models into ~/.cache/bhidu_voice, once
+ros2 run bhidu_voice bhidu_voice_fetch --grammar # models into ~/.cache/bhidu_voice, once,
+                                                 # plus word lists from the lexicon
 ros2 launch bhidu_voice voice.launch.py          # laptop microphone and speaker
 ros2 topic pub --once /hmi/say std_msgs/String "data: 'Bringing the TV remote.'"
 ```

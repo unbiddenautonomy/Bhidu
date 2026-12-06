@@ -53,8 +53,9 @@ def corpus_grammar(commands):
 
 def presets(commands):
     return {
-        'vosk': ('vosk', {}),
-        'vosk-grammar': ('vosk', {'grammar': corpus_grammar(commands)}),
+        'vosk': ('vosk', {'grammar': False}),
+        'vosk-corpus': ('vosk', {'grammar': corpus_grammar(commands)}),
+        'vosk-lexicon': ('vosk', {}),  # the word lists from bhidu_voice_fetch --grammar
         'whisper-tiny': ('whisper', {'model': 'tiny'}),
         'whisper-base': ('whisper', {'model': 'base'}),
         'whisper-small': ('whisper', {'model': 'small'}),
@@ -155,7 +156,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     p.add_argument('--corpus', default=None)
     p.add_argument('--recorded', default=None, help='folder of <id>.wav recordings')
-    p.add_argument('--engines', nargs='+', default=['vosk', 'vosk-grammar', 'whisper-base'])
+    p.add_argument('--engines', nargs='+', default=['vosk', 'vosk-lexicon', 'whisper-base'])
     p.add_argument('--tts', default='piper')
     p.add_argument('--snr', type=float, nargs='*', default=[10.0],
                    help='also run with white noise at these signal-to-noise ratios (dB)')

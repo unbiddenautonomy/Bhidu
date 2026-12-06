@@ -71,7 +71,18 @@ def recall(stt, speech):
 @needs_piper
 @needs_vosk
 def test_vosk_hears_most_key_words(speech):
-    assert recall(make_stt('vosk'), speech) >= 0.5
+    assert recall(make_stt('vosk', {'grammar': False}), speech) >= 0.5
+
+
+@needs_piper
+@needs_vosk
+@pytest.mark.skipif(not all(models.read_grammar(m) for m in models.VOSK_MODELS.values()),
+                    reason='no word lists; run bhidu_voice_fetch --grammar')
+def test_vosk_held_to_the_lexicon_hears_more(speech):
+    held = recall(make_stt('vosk'), speech)
+    free = recall(make_stt('vosk', {'grammar': False}), speech)
+    print('lexicon %.2f, free %.2f' % (held, free))
+    assert held >= free and held >= 0.6
 
 
 @needs_piper

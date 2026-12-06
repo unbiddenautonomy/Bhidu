@@ -11,7 +11,7 @@ on:
     inputs:
       engines:
         description: Engines to benchmark
-        default: vosk vosk-grammar whisper-base whisper-small
+        default: vosk vosk-corpus vosk-lexicon whisper-small
 
 concurrency:
   group: voice-${{ github.ref }}
@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 30
     env:
       BHIDU_VOICE_MODELS: ${{ github.workspace }}/.voice-models
-      PYTHONPATH: ${{ github.workspace }}/bhidu_voice
+      PYTHONPATH: ${{ github.workspace }}/bhidu_voice:${{ github.workspace }}/bhidu_executive
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +37,7 @@ jobs:
           cache-dependency-path: bhidu_voice/requirements.txt
 
       - name: Install engines
-        run: pip install -r bhidu_voice/requirements.txt pytest
+        run: pip install -r bhidu_voice/requirements.txt pytest jsonschema
 
       - name: Restore models
         uses: actions/cache@v4
@@ -46,7 +46,7 @@ jobs:
           key: voice-models-${{ hashFiles('bhidu_voice/bhidu_voice/models.py') }}-small
 
       - name: Fetch models
-        run: python -m bhidu_voice.models --whisper base small
+        run: python -m bhidu_voice.models --whisper base small --grammar
 
       - name: Unit and engine tests
         run: pytest -v -s bhidu_voice/test --ignore=bhidu_voice/test/test_flake8.py
@@ -55,7 +55,7 @@ jobs:
         if: success() || failure()
         run: |
           python -m bhidu_voice.bench --out voice_bench \
-            --engines ${{ github.event.inputs.engines || 'vosk vosk-grammar whisper-base whisper-small' }}
+            --engines ${{ github.event.inputs.engines || 'vosk vosk-corpus vosk-lexicon whisper-small' }}
           cat voice_bench/report.md >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
