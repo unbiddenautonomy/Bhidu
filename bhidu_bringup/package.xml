@@ -11,6 +11,7 @@
 
   <exec_depend>bb_bringup</exec_depend>
   <exec_depend>bb_interfaces</exec_depend>
+  <exec_depend>bhidu_executive</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 

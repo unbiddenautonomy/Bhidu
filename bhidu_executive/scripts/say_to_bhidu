@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+from bhidu_executive.say_to_bhidu import main
+
+if __name__ == '__main__':
+    main()

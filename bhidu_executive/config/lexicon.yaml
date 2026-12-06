@@ -1,0 +1,392 @@
+# The household words Bhidu knows: objects, places, doors, appliances and people.
+#
+# This is the only file that changes for a new home. The code holds no household word.
+# Seeded from the simulated bedroom suite (BotCore bb_sim/homes/bedroom_suite_items.yaml),
+# plus two sample things for the voice commands: a 200 ml water bottle and a chocolate bar.
+#
+# Every entry:
+#   say:   what people call it, in English, Hindi or Hinglish, in Roman script. Spellings
+#          are folded before matching (paani = pani, chaabi = chabi), so one spelling is enough.
+#   en/hi: how Bhidu names it when it speaks.
+# Objects:
+#   class:     a word shared by several objects, such as remote. See classes.
+#   home:      the place it is put away to (put_away, "tidy up").
+#   pick:      false when the arm can't pick it; why: heavy, flat or wide (bb_sim's picking plan).
+#   never:     never handled, with the reason: medicine or sharp.
+#   confirm:   always ask before taking it (pooja things).
+#   plural:    the name takes "are".
+# Places:
+#   nav:       the saved place (GetPlace) the base drives to.
+#   surface:   what Place puts things on.
+#   behind:    a door that must be opened to reach it.
+#   at_en/at_hi: "on the TV bench" / "TV bench par".
+
+objects:
+  steel_tumbler:
+    say: [steel tumbler, tumbler, glass, gilas, steel ka glass, steel ka gilas]
+    en: the steel tumbler
+    hi: steel ka glass
+    home: kitchen
+  copper_bottle:
+    say: [copper bottle, tamba bottle, tambe ki bottle, tambe ki botal, copper ki bottle]
+    class: water_bottle
+    en: the copper bottle
+    hi: tambe ki bottle
+    pick: false
+    why: heavy
+  spectacles_case:
+    say: [spectacles case, spectacles, chashma, chashme, chashma ka dabba, chashme ka dabba,
+          chashma case, glasses, glasses case, specs, mera chashma]
+    en: the spectacles case
+    hi: chashme ka dabba
+    home: bedside_table
+  medicine_strip:
+    say: [medicine, medicines, medicine strip, dawai, dawa, dawaiyan, goli, goliyan, tablet,
+          tablets]
+    en: the medicines
+    hi: dawaiyan
+    plural: true
+    pick: false
+    why: flat
+    never: medicine
+  steel_water_bottle:
+    say: [steel bottle, steel ki bottle, steel water bottle, badi bottle, big bottle]
+    class: water_bottle
+    en: the steel bottle
+    hi: steel ki bottle
+    pick: false
+    why: heavy
+  folded_dupatta:
+    say: [dupatta, chunni, odhni, stole]
+    class: clothes
+    en: the dupatta
+    hi: dupatta
+    home: bench
+  steel_thali:
+    say: [thali, steel thali, plate, steel ki plate]
+    en: the thali
+    hi: thali
+    home: kitchen
+  bedsheet_stack:
+    say: [bedsheet, bedsheets, chadar, chaadar, chadare, bedsheet stack]
+    en: the bedsheets
+    hi: chaadar
+    plural: true
+    pick: false
+    why: wide
+  phone:
+    say: [phone, mobile, mera phone, cellphone, mobile phone]
+    en: your phone
+    hi: aapka phone
+    pick: false
+    why: flat
+  hand_towel:
+    say: [towel, hand towel, tauliya, chhota towel]
+    class: clothes
+    en: the towel
+    hi: tauliya
+    home: laundry_basket
+  tv_remote:
+    say: [tv remote, tv ka remote, tv wala remote, tv ki remote, television remote,
+          tv remote control, tv ka rimot, tivi ka remote, tivi ka rimot]
+    class: remote
+    en: the TV remote
+    hi: TV ka remote
+    home: tv_bench
+  ac_remote:
+    say: [ac remote, ac ka remote, ac wala remote, ac ki remote, ac remote control,
+          air conditioner remote, ac ka rimot]
+    class: remote
+    en: the AC remote
+    hi: AC ka remote
+    home: tv_bench
+  parle_g_packet:
+    say: [parle g, parleg, parle, parle g packet, biscuit, biscuits, biskut, biscuit ka packet]
+    class: snack
+    en: the Parle-G
+    hi: Parle-G
+    home: tv_bench
+  house_keys:
+    say: [keys, key, house keys, chaabi, chaabiyan, ghar ki chaabi, chaabi ka guchha]
+    en: the keys
+    hi: chaabi
+    plural: true
+    home: tv_bench
+  brass_diya:
+    say: [diya, deepak, brass diya, pital ka diya]
+    class: pooja
+    en: the diya
+    hi: diya
+    confirm: true
+  agarbatti_stand:
+    say: [agarbatti stand, agarbatti, agarbatti ka stand, incense stand, incense]
+    class: pooja
+    en: the agarbatti stand
+    hi: agarbatti stand
+    confirm: true
+  steel_dabba:
+    say: [dabba, steel dabba, steel ka dabba, dibba, tiffin]
+    en: the steel dabba
+    hi: steel ka dabba
+    pick: false
+    why: wide
+  masala_tin:
+    say: [masala tin, masala, masale ka dabba, masala dabba, masale ka tin]
+    en: the masala tin
+    hi: masale ka dabba
+    home: fridge_top
+  toothpaste:
+    say: [toothpaste, paste, manjan, tooth paste]
+    en: the toothpaste
+    hi: toothpaste
+    home: vanity
+  soap_in_dish:
+    say: [soap, sabun, soap dish, sabun dani, sabundani]
+    en: the soap
+    hi: sabun
+    home: vanity
+  chappal_left:
+    say: [left chappal, baayi chappal, ulti chappal]
+    class: chappal
+    en: the left chappal
+    hi: baayi chappal
+    home: floor_by_bed
+  chappal_right:
+    say: [right chappal, daayi chappal, seedhi chappal]
+    class: chappal
+    en: the right chappal
+    hi: daayi chappal
+    home: floor_by_bed
+  plastic_bucket:
+    say: [bucket, balti, plastic bucket, plastic ki balti]
+    en: the bucket
+    hi: balti
+    pick: false
+    why: heavy
+  plastic_mug:
+    say: [mug, plastic mug, bathroom mug, lota]
+    en: the mug
+    hi: mug
+    home: bathroom
+  dirty_shirt:
+    say: [shirt, dirty shirt, ganda shirt, ganda kapda, kameez, t shirt, tshirt]
+    class: clothes
+    en: the shirt
+    hi: shirt
+    home: laundry_basket
+  # Sample things for the voice commands, not in BotCore's items file.
+  small_water_bottle:
+    say: [small bottle, small water bottle, chhoti bottle, paani ki bottle, paani ki chhoti bottle,
+          water bottle, paani ki botal]
+    class: water_bottle
+    en: the small water bottle
+    hi: paani ki chhoti bottle
+    home: bench
+  chocolate_bar:
+    say: [chocolate, chocolates, chocolate bar, choco, chocolate ka packet, chokalet, choklet, chaklet]
+    class: snack
+    en: the chocolate
+    hi: chocolate
+    home: tv_bench
+
+# Words for a kind of thing. One known match is used; several mean a question, unless
+# the person says both, all, dono or sab, or the class is a pair.
+classes:
+  remote: {say: [remote, remotes, remote control, rimot]}
+  water_bottle: {say: [bottle, botal, paani, pani, water, drinking water, peene ka paani]}
+  clothes: {say: [kapde, kapda, kapdon, clothes, cloth, laundry items],
+            many: [kapde, kapdon, clothes, laundry items]}
+  snack: {say: [kuch khaane ko, khaane ko, kuch khana, snack, snacks, something to eat, nashta]}
+  chappal: {say: [chappal, chappals, chappale, slipper, slippers, chappal ki jodi], pair: true}
+  pooja: {say: [pooja ka saman, pooja ki cheezein, pooja things]}
+  # Never handled, even when one turns up in world memory.
+  knife: {say: [knife, knives, chaku, chaaku, churi, chhuri, blade, scissors, kainchi],
+          never: sharp}
+
+places:
+  bed_side:
+    say: [bed ke paas, bedside, bed side, by the bed, near the bed, next to the bed,
+          palang ke paas]
+    en: the bed
+    hi: bed
+    at_en: by the bed
+    at_hi: bed ke paas
+    nav: bed_side
+  bed:
+    say: [bed, palang, bistar, mattress]
+    en: the bed
+    hi: bed
+    at_en: on the bed
+    at_hi: bed par
+    nav: bed_side
+    surface: bed
+  bedside_table:
+    say: [bedside table, side table, bed ki table, choti table]
+    en: the bedside table
+    hi: bedside table
+    at_en: on the bedside table
+    at_hi: bedside table par
+    nav: bed_side
+    surface: bedside_table
+  bench:
+    say: [bench, window bench, khidki, khidki ke paas, khidki wala bench]
+    en: the window bench
+    hi: window bench
+    at_en: on the window bench
+    at_hi: window bench par
+    surface: bench
+  tv_bench:
+    say: [tv bench, tv unit, tv stand, tv ke neeche, tv ki shelf]
+    en: the TV bench
+    hi: TV bench
+    at_en: on the TV bench
+    at_hi: TV bench par
+    nav: tv
+    surface: tv_unit_front
+  tv:
+    say: [tv, tivi, tv ke paas, tivi ke paas, television]
+    en: the TV
+    hi: TV
+    at_en: by the TV
+    at_hi: TV ke paas
+    nav: tv
+  fridge:
+    say: [fridge, frij, fridge ke paas, frij ke paas, refrigerator]
+    en: the fridge
+    hi: fridge
+    at_en: by the fridge
+    at_hi: fridge ke paas
+    nav: fridge
+    inside: fridge_inside    # "from the fridge" means from inside it
+  fridge_top:
+    say: [fridge ke upar, top of the fridge, fridge top, on the fridge, on top of the fridge]
+    en: the top of the fridge
+    hi: fridge ke upar
+    at_en: on top of the fridge
+    at_hi: fridge ke upar
+    nav: fridge
+    surface: fridge
+  fridge_inside:
+    say: [fridge ke andar, inside the fridge, in the fridge, fridge mein, fridge me]
+    en: the fridge
+    hi: fridge
+    at_en: in the fridge
+    at_hi: fridge mein
+    nav: fridge
+    behind: fridge_door
+  kitchen:
+    say: [kitchen, rasoi, kitchen corner]
+    en: the kitchen corner
+    hi: kitchen
+    at_en: in the kitchen corner
+    at_hi: kitchen mein
+    nav: fridge
+    surface: fridge
+  dressing:
+    say: [dressing, dressing area, dressing room, almari ke paas, wardrobe ke paas]
+    en: the dressing area
+    hi: dressing area
+    at_en: in the dressing area
+    at_hi: dressing area mein
+    nav: dressing
+  laundry_basket:
+    say: [laundry, laundry basket, kapdon ki tokri, tokri, basket, ganda kapda basket]
+    en: the laundry basket
+    hi: laundry basket
+    at_en: in the laundry basket
+    at_hi: laundry basket mein
+    nav: dressing
+    surface: laundry_basket
+  bathroom:
+    say: [bathroom, washroom, toilet, bathroom mein]
+    en: the bathroom
+    hi: bathroom
+    at_en: in the bathroom
+    at_hi: bathroom mein
+    nav: bathroom_door
+    surface: vanity
+  vanity:
+    say: [vanity, basin, wash basin, sink, bathroom counter]
+    en: the bathroom counter
+    hi: basin
+    at_en: on the bathroom counter
+    at_hi: basin ke paas
+    nav: bathroom_door
+    surface: vanity
+  bathroom_door:
+    say: [bathroom ke darwaze, bathroom door, bathroom ka darwaza]
+    en: the bathroom door
+    hi: bathroom ka darwaza
+    at_en: by the bathroom door
+    at_hi: bathroom ke darwaze ke paas
+    nav: bathroom_door
+  charger:
+    say: [charger, charging, charging point, charging spot, dock, charge point]
+    en: the charger
+    hi: charger
+    at_en: at the charger
+    at_hi: charger par
+    nav: start                # the simulated home's start pose stands in for the dock
+  room:
+    say: [room, kamra, kamre ke beech, middle of the room]
+    en: the middle of the room
+    hi: kamre ke beech
+    at_en: in the middle of the room
+    at_hi: kamre ke beech
+    nav: start
+  floor:
+    say: [floor, zameen, farsh]
+    en: the floor
+    hi: zameen
+    at_en: on the floor
+    at_hi: zameen par
+    surface: floor
+  # Where world memory says floor things lie; not said by people.
+  floor_by_bed:
+    en: the floor by the bed
+    hi: bed ke paas zameen
+    at_en: on the floor by the bed
+    at_hi: bed ke paas zameen par
+    nav: bed_side
+    surface: floor
+  floor_bedroom:
+    en: the bedroom floor
+    hi: kamre ki zameen
+    at_en: on the bedroom floor
+    at_hi: kamre mein zameen par
+    surface: floor
+  floor_alcove:
+    en: the floor by the fridge
+    hi: fridge ke paas zameen
+    at_en: on the floor by the fridge
+    at_hi: fridge ke paas zameen par
+    nav: fridge
+    surface: floor
+
+# Doors, drawers and the like (BotCore fixture names). OperateFixture handles them.
+fixtures:
+  bedroom_door: {say: [darwaza, door, bedroom door, kamre ka darwaza, main door],
+                 en: the door, hi: darwaza}
+  fridge_door: {say: [fridge, frij, fridge ka darwaza, fridge door], en: the fridge, hi: fridge}
+  bathroom_door: {say: [bathroom ka darwaza, bathroom door], en: the bathroom door,
+                  hi: bathroom ka darwaza}
+  wardrobe_door_3: {say: [almari, wardrobe, almirah, cupboard], en: the wardrobe, hi: almari}
+  tall_cabinet_door: {say: [cabinet, tall cabinet], en: the cabinet, hi: cabinet}
+  glass_door_dressing: {say: [glass door, sheeshe ka darwaza], en: the glass door,
+                        hi: sheeshe ka darwaza}
+  bedside_drawer: {say: [drawer, daraaz, bedside drawer], en: the drawer, hi: daraaz}
+  tv_unit_drawer: {say: [tv drawer, tv ka drawer, tv ki daraaz], en: the TV drawer,
+                   hi: TV ki daraaz}
+  alcove_sliding_door: {say: [sliding door], en: the sliding door, hi: sliding door}
+
+# Things Bhidu can't switch. remote: the object that does.
+appliances:
+  ac: {say: [ac, air conditioner, aircon], en: the AC, hi: AC, remote: ac_remote}
+  tv: {say: [tv, tivi, television], en: the TV, hi: TV, remote: tv_remote}
+  fan: {say: [fan, pankha], en: the fan, hi: pankha}
+  light: {say: [light, lights, batti, bulb, tubelight], en: the light, hi: light}
+  geyser: {say: [geyser, heater], en: the geyser, hi: geyser}
+
+# The person who speaks is "me". default: who that is until speaker recognition exists.
+people:
+  nachi: {say: [nachi], en: you, hi: aap, default: true}

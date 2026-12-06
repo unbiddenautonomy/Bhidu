@@ -1,0 +1,19 @@
+# Settings for language to goal, and what this body can do.
+
+confirm: risky            # risky: ask first only for pooja things, unsure words or a low
+                          # recogniser confidence. always: confirm every command first.
+max_steps: 3              # more steps in one command are refused
+min_confidence: 0.6       # recogniser confidence below this means "Did you mean ...?"
+fuzzy_score: 0.84         # 0..1 spelling likeness to accept an unknown word as a known one
+reply_language: match     # match (answer in the command's language), en or hi
+max_choices: 4            # most choices in one question
+tidy_max_objects: 6       # most things one "tidy up" puts away
+
+# What the first build can do. Each flag turns a refusal into a task when the skill lands.
+body:
+  payload_kg: 0.25        # bb_sim/bb_sim/manipulation.py PAYLOAD
+  doors: false            # OperateFixture returns UNSUPPORTED with coarse effort
+  receive: false          # taking a thing from a hand
+  teach_places: false     # needs a SavePlace service beside GetPlace
+  routines: [dance, wave, namaste]   # robot.yaml routines for /act/perform
+  arm_presets: [stow, floor, table]  # stow, or a robot.yaml height preset
