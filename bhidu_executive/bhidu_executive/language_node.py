@@ -67,8 +67,14 @@ class LanguageNode(Node):
         text = msg.text.strip()
         if not text:
             return
-        with self._lock:
-            result = self.talk.handle(text, msg.confidence or 1.0, msg.lang)
+        try:
+            with self._lock:
+                result = self.talk.handle(text, msg.confidence or 1.0, msg.lang)
+        except Exception as error:  # a bug in one command must not stop the node
+            self.get_logger().error(f'could not handle "{text}": {error!r}')
+            lang = 'hi' if msg.lang in ('hi', 'hinglish') else 'en'
+            self._say(self.talk.lex.phrase('say_another_way', lang))
+            return
         self.get_logger().info(f'heard "{text}" ({msg.source}): {result.kind}')
         self._act(result, text)
 

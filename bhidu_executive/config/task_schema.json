@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "bhidu.task/1",
+  "$id": "https://github.com/unbiddenautonomy/Bhidu/blob/main/bhidu_executive/config/task_schema.json",
   "title": "Bhidu task goal",
   "description": "One RunTask goal: intent steps with resolved ids. The task executive expands each step into skill calls. Ids are checked against lexicon.yaml by bhidu_executive.language.goal.",
   "type": "object",
