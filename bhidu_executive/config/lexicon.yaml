@@ -12,13 +12,18 @@
 #   class:     a word shared by several objects, such as remote. See classes.
 #   home:      the place it is put away to (put_away, "tidy up").
 #   pick:      false when the arm can't pick it; why: heavy, flat or wide (bb_sim's picking plan).
-#   never:     never handled, with the reason: medicine or sharp.
+#   never:     never handled, with the reason (sharp).
 #   confirm:   always ask before taking it (pooja things).
 #   plural:    the name takes "are".
+#   many_en/many_hi: the name of several alike, as "the steel thalis".
+#   cloth:     what Bhidu wipes with; after_use: where it goes after wiping.
+#   kg:        its weight, for loading the tray (DEMO values where marked).
 # Places:
 #   nav:       the saved place (GetPlace) the base drives to.
 #   surface:   what Place puts things on.
 #   behind:    a door that must be opened to reach it.
+#   container: Place drops things in from above (sink, dustbin). bin: it is the dustbin.
+#   room:      a whole room, so clearing it means tidying everything in it.
 #   at_en/at_hi: "on the TV bench" / "TV bench par".
 
 objects:
@@ -41,14 +46,19 @@ objects:
     hi: chashme ka dabba
     home: bedside_table
   medicine_strip:
-    say: [medicine, medicines, medicine strip, dawai, dawa, dawaiyan, goli, goliyan, tablet,
-          tablets]
-    en: the medicines
-    hi: dawaiyan
-    plural: true
+    say: [medicine strip, goli ka patta, dawai ka patta, tablet strip]
+    class: medicine
+    en: the medicine strip
+    hi: dawai ka patta
     pick: false
     why: flat
-    never: medicine
+    home: bedside_table
+  medicine_box:
+    say: [medicine box, dawai ka dabba, pill box, goli ka dabba, medicine ka dabba]
+    class: medicine
+    en: the medicine box
+    hi: dawai ka dabba
+    home: bedside_table
   steel_water_bottle:
     say: [steel bottle, steel ki bottle, steel water bottle, badi bottle, big bottle]
     class: water_bottle
@@ -63,9 +73,12 @@ objects:
     hi: dupatta
     home: bench
   steel_thali:
-    say: [thali, steel thali, plate, steel ki plate]
-    en: the thali
-    hi: thali
+    say: []
+    class: plate
+    en: the steel thali
+    hi: steel ki thali
+    many_en: the steel thalis
+    many_hi: steel ki thaliyan
     home: kitchen
   bedsheet_stack:
     say: [bedsheet, bedsheets, chadar, chaadar, chadare, bedsheet stack]
@@ -189,16 +202,126 @@ objects:
     hi: chocolate
     home: tv_bench
 
+  # ----- Living room (DEMO: BotCore's bb_sim/homes/living_room_items.yaml) -----
+  steel_thali_1: &thali
+    say: []
+    class: plate
+    en: the steel thali
+    hi: steel ki thali
+    many_en: the steel thalis
+    many_hi: steel ki thaliyan
+    home: kitchen_sink
+    kg: 0.22
+  steel_thali_2: *thali
+  steel_thali_3: *thali
+  ceramic_plate:
+    say: [ceramic plate, china plate, cheeni mitti ki plate, ceramic ki plate]
+    class: plate
+    en: the ceramic plate
+    hi: ceramic ki plate
+    pick: false
+    why: heavy
+    home: kitchen_sink
+  steel_glass:
+    say: [steel glass, dining glass]
+    en: the steel glass
+    hi: steel ka glass
+    home: kitchen_sink
+    kg: 0.10
+  paper_ball:
+    say: [paper ball, kagaz ka gola, kaagaz ka gola, kagaz ki goli, crumpled paper, mudda kagaz]
+    class: trash
+    en: the paper ball
+    hi: kaagaz ka gola
+    home: dustbin
+    kg: 0.01
+  juice_box:
+    say: [juice box, juice ka dabba, juice ka packet, frooti, tetra pack]
+    class: trash
+    en: the juice box
+    hi: juice ka dabba
+    home: dustbin
+    kg: 0.02
+  chips_wrapper:
+    say: [wrapper, chips wrapper, chips ka packet, khaali packet, empty packet]
+    class: trash
+    en: the chips wrapper
+    hi: chips ka packet
+    home: dustbin
+    pick: false
+    why: flat
+  newspaper:
+    say: [newspaper, akhbaar, akhbar, paper, news paper]
+    en: the newspaper
+    hi: akhbaar
+    pick: false
+    why: flat
+  kids_shoe_left:
+    say: [left kids shoe, bachche ka baaya joota]
+    class: kids_shoes
+    en: the left kids' shoe
+    hi: bachche ka baaya joota
+    home: shoe_rack
+    kg: 0.15
+  kids_shoe_right:
+    say: [right kids shoe, bachche ka daaya joota]
+    class: kids_shoes
+    en: the right kids' shoe
+    hi: bachche ka daaya joota
+    home: shoe_rack
+    kg: 0.15
+  sneaker_left:
+    say: [sneakers, sneaker, sports shoes, mere joote, my shoes, bade joote]
+    en: the sneakers
+    hi: sneakers
+    plural: true
+    pick: false
+    why: wide
+    home: shoe_rack
+  slipper_left:
+    say: [left slipper]
+    class: chappal
+    en: the left slipper
+    hi: baayi chappal
+    home: shoe_rack
+    kg: 0.12
+  slipper_right:
+    say: [right slipper]
+    class: chappal
+    en: the right slipper
+    hi: daayi chappal
+    home: shoe_rack
+    kg: 0.12
+  duster:
+    say: [duster, saaf karne ka kapda, pochha kapda, jhadan, pocha kapda, wiping cloth]
+    en: the duster
+    hi: duster
+    home: kitchen_counter
+    cloth: true
+    after_use: kitchen_sink
+    kg: 0.05
+
 # Words for a kind of thing. One known match is used; several mean a question, unless
-# the person says both, all, dono or sab, or the class is a pair.
+# the person says both, all, dono or sab, or the class is a pair. many: the plural words
+# that mean every such thing lying out of place ("kapde", "plates"). en/hi: the name of a
+# whole pair.
 classes:
   remote: {say: [remote, remotes, remote control, rimot]}
   water_bottle: {say: [bottle, botal, paani, pani, water, drinking water, peene ka paani]}
   clothes: {say: [kapde, kapda, kapdon, clothes, cloth, laundry items],
             many: [kapde, kapdon, clothes, laundry items]}
   snack: {say: [kuch khaane ko, khaane ko, kuch khana, snack, snacks, something to eat, nashta]}
-  chappal: {say: [chappal, chappals, chappale, slipper, slippers, chappal ki jodi], pair: true}
+  chappal: {say: [chappal, chappals, chappale, slipper, slippers, chappal ki jodi], pair: true,
+            en: the slippers, hi: chappal}
   pooja: {say: [pooja ka saman, pooja ki cheezein, pooja things]}
+  medicine: {say: [medicine, medicines, dawai, dawa, dawaiyan, goli, goliyan, tablet, tablets]}
+  plate: {say: [plate, plates, plets, thali, thaali, thaliyan, thaaliyan, bartan, dishes,
+                steel ki plate, steel thali],
+          many: [plates, plets, thaliyan, thaaliyan, bartan, dishes]}
+  trash: {say: [trash, kachra, kooda, kuda, garbage, rubbish, waste, kachre],
+          many: [trash, kachra, kooda, kuda, garbage, rubbish, waste, kachre]}
+  kids_shoes: {say: [kids shoes, bachchon ke joote, bachche ke joote, chhote joote, shoes, joote,
+                     joota, shoe], pair: true, en: the kids' shoes, hi: bachche ke joote}
   # Never handled, even when one turns up in world memory.
   knife: {say: [knife, knives, chaku, chaaku, churi, chhuri, blade, scissors, kainchi],
           never: sharp}
@@ -306,7 +429,7 @@ places:
     nav: bathroom_door
     surface: vanity
   vanity:
-    say: [vanity, basin, wash basin, sink, bathroom counter]
+    say: [vanity, basin, wash basin, bathroom sink, bathroom counter]
     en: the bathroom counter
     hi: basin
     at_en: on the bathroom counter
@@ -363,6 +486,80 @@ places:
     nav: fridge
     surface: floor
 
+  # ----- Living room (DEMO) -----
+  dining_table:
+    say: [dining table, khaane ki table, khane ki table, khaane ki mez, dining]
+    en: the dining table
+    hi: dining table
+    at_en: on the dining table
+    at_hi: dining table par
+    nav: dining_table
+    surface: dining_table
+  coffee_table:
+    say: [coffee table, center table, centre table, sofa ke saamne wali table, chhoti table]
+    en: the coffee table
+    hi: coffee table
+    at_en: on the coffee table
+    at_hi: coffee table par
+    nav: sofa
+    surface: coffee_table
+  sofa:
+    say: [sofa, sofe, couch, sofa ke paas, by the sofa, near the sofa]
+    en: the sofa
+    hi: sofa
+    at_en: by the sofa
+    at_hi: sofa ke paas
+    nav: sofa
+  kitchen_sink:
+    say: [sink, kitchen sink, kitchen ka sink, bartan dhone ki jagah]
+    en: the sink
+    hi: sink
+    at_en: in the sink
+    at_hi: sink mein
+    nav: kitchen_sink
+    container: true
+  kitchen_counter:
+    say: [kitchen counter, counter, platform, kitchen platform, kitchen ka platform, slab]
+    en: the kitchen counter
+    hi: kitchen platform
+    at_en: on the kitchen counter
+    at_hi: kitchen platform par
+    nav: kitchen_sink
+    surface: kitchen_counter
+  dustbin:
+    say: [dustbin, kachre ka dabba, kooda daan, koodedaan, kudedan, bin, trash can, garbage bin,
+          kachra peti, kachre ki balti, kachre mein, koode mein]
+    en: the dustbin
+    hi: dustbin
+    at_en: in the dustbin
+    at_hi: dustbin mein
+    nav: dustbin
+    container: true
+    bin: true
+  shoe_rack:
+    say: [shoe rack, jooton ka rack, jooton ki almari, joote ka rack]
+    en: the shoe rack
+    hi: shoe rack
+    at_en: on the shoe rack
+    at_hi: shoe rack par
+    nav: shoe_rack
+    surface: shoe_rack
+  switchboard:
+    say: [switchboard, switch board]
+    en: the switchboard
+    hi: switchboard
+    at_en: at the switchboard
+    at_hi: switchboard ke paas
+    nav: switchboard
+  living_room:
+    say: [hall, living room, drawing room, baithak]
+    en: the living room
+    hi: hall
+    at_en: in the living room
+    at_hi: hall mein
+    nav: sofa
+    room: true
+
 # Doors, drawers and the like (BotCore fixture names). OperateFixture handles them.
 fixtures:
   bedroom_door: {say: [darwaza, door, bedroom door, kamre ka darwaza, main door],
@@ -379,12 +576,19 @@ fixtures:
                    hi: TV ki daraaz}
   alcove_sliding_door: {say: [sliding door], en: the sliding door, hi: sliding door}
 
-# Things Bhidu can't switch. remote: the object that does.
+# Things that are switched on and off. remote: the object that does, which Bhidu offers to
+# bring. switches: the wall switches that run it (BotCore's living_room_items.yaml, DEMO),
+# pressed where the world snapshot has them; several means all of them.
 appliances:
   ac: {say: [ac, air conditioner, aircon], en: the AC, hi: AC, remote: ac_remote}
-  tv: {say: [tv, tivi, television], en: the TV, hi: TV, remote: tv_remote}
-  fan: {say: [fan, pankha], en: the fan, hi: pankha}
-  light: {say: [light, lights, batti, bulb, tubelight], en: the light, hi: light}
+  tv: {say: [tv, tivi, television], en: the TV, hi: TV, remote: tv_remote,
+       switches: [tv_socket]}
+  fan: {say: [fan, pankha, ceiling fan], en: the fan, hi: pankha, switches: [fan]}
+  light: {say: [light, lights, batti, battiyan, bulb, saari light, saari lights], en: the lights,
+          hi: lights, plural: true, switches: [main_light, lamp]}
+  tube_light: {say: [tubelight, tube light, main light, badi light], en: the tube light,
+               hi: tube light, switches: [main_light]}
+  lamp: {say: [lamp, corner lamp, chhoti light], en: the lamp, hi: lamp, switches: [lamp]}
   geyser: {say: [geyser, heater], en: the geyser, hi: geyser}
 
 # The person who speaks is "me". default: who that is until speaker recognition exists.

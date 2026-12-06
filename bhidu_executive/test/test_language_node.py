@@ -21,7 +21,8 @@ from std_msgs.msg import String
 @pytest.mark.launch_test
 def generate_test_description():
     return LaunchDescription([
-        Node(package='bb_testing', executable='stub_servers', output='screen'),
+        Node(package='bb_testing', executable='stub_servers', output='screen',
+             parameters=[{'skip': ['/hmi/ask_user']}]),
         Node(package='bhidu_executive', executable='language_node', output='screen',
              parameters=[{'question_timeout': 2.0}]),
         launch_testing.actions.ReadyToTest(),
@@ -90,11 +91,11 @@ class TestLanguageNode(unittest.TestCase):
             {'intent': 'fetch', 'objects': ['tv_remote'], 'to': {'person': 'nachi'}}])
 
     def test_3_refusals_and_pause_are_spoken(self):
-        self.say('meri dawai laao')
+        self.say('chaku laao')
         self.assertTrue(self.wait(lambda: self.results))
         self.assertEqual(self.results[0]['kind'], 'refusal')
-        self.assertIn('dawai', self.results[0]['say'])
-        self.assertIn('दवाइयाँ', self.said[0])
+        self.assertIn('chaaku', self.results[0]['say'])
+        self.assertIn('चाकू', self.said[0])
         self.say('ruko')
         self.assertTrue(self.wait(lambda: len(self.results) >= 2))
         self.assertEqual(self.results[1]['control'], 'pause')

@@ -17,3 +17,7 @@ body:
   teach_places: false     # needs a SavePlace service beside GetPlace
   routines: [dance, wave, namaste]   # robot.yaml routines for /act/perform
   arm_presets: [stow, floor, table]  # stow, or a robot.yaml height preset
+  switches: true          # wall switches pressed with OperateFixture (bb_sim chores.py plans them)
+  wipe: true              # /act/wipe with the cloth (bb_sim chores.py plans floor and table)
+  tray_items: 4           # most things on the tray at once (PLACEHOLDER until the tray is built)
+  tray_kg: 1.0            # most weight on the tray (PLACEHOLDER)

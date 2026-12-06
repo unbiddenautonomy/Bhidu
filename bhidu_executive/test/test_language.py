@@ -96,16 +96,28 @@ def test_nothing_goes_behind_a_door_this_body_cannot_open(place):
 
 def test_every_object_and_place_has_names_to_say():
     for oid, entry in LEXICON.objects.items():
-        assert entry.get('say') and entry.get('en') and entry.get('hi'), oid
+        # Alike things, such as three steel thalis, go by their class word alone.
+        assert (entry.get('say') or entry.get('class') in LEXICON.classes) \
+            and entry.get('en') and entry.get('hi'), oid
     for pid, entry in LEXICON.places.items():
         assert entry.get('en') and entry.get('at_en'), pid
 
 
-def test_homes_and_world_places_are_known_places():
+@pytest.mark.parametrize('name', ['bedroom_suite', 'living_room'])
+def test_homes_and_world_places_are_known_places(name):
+    world = load_yaml(os.path.join(config_dir(), 'worlds', f'{name}.yaml'))
     for oid, entry in LEXICON.objects.items():
         assert entry.get('home') is None or entry['home'] in LEXICON.places, oid
-    for oid, place in WORLD['objects'].items():
+        assert entry.get('after_use') is None or entry['after_use'] in LEXICON.places, oid
+    for oid, place in world['objects'].items():
         assert oid in LEXICON.objects and place in LEXICON.places, oid
+    for sid, spill in (world.get('spills') or {}).items():
+        assert spill['place'] in LEXICON.places, sid
+        assert spill['surface'] == 'floor' or spill['surface'] in LEXICON.surfaces(), sid
+    switches = {s for a in LEXICON.appliances.values() for s in a.get('switches') or []}
+    for sid, switch in (world.get('switches') or {}).items():
+        assert sid in switches and switch['board'] in LEXICON.places, sid
+        assert switch['state'] in ('on', 'off', 'unknown'), sid
 
 
 # ----- the conversation -----

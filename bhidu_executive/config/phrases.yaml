@@ -20,6 +20,13 @@ do_perform_dance: {en: 'do a little dance', hi: 'thoda naachta hoon'}
 do_perform_wave: {en: 'wave hello', hi: 'haath hilaata hoon'}
 do_perform_namaste: {en: 'say namaste', hi: 'namaste karta hoon'}
 do_teach_place: {en: 'remember this spot as {name}', hi: 'is jagah ko {name} yaad rakhta hoon'}
+do_wipe: {en: 'wipe up the spill {at}', hi: '{at} gira hua ponchhta hoon'}
+do_wipe_place: {en: 'wipe {place}', hi: '{place} ponchhta hoon'}
+do_sort: {en: 'show you the things {at} one by one and ask which are trash',
+          hi: '{place} ki cheezein ek ek karke dikhata hoon aur poochhta hoon kaunsi kachra hai'}
+do_switch_on: {en: 'switch on {appliance}', hi: '{appliance} chalu karta hoon'}
+do_switch_off: {en: 'switch off {appliance}', hi: '{appliance} band karta hoon'}
+the_floor: {en: 'the floor', hi: 'farsh'}
 
 ack: {en: 'Okay, I''ll {plan}.', hi: 'Theek hai, {plan}.'}
 then: {en: ', then ', hi: ', phir '}
@@ -41,15 +48,18 @@ offer_alt: {en: 'Shall I bring {objects} from {place} instead?',
 offer_remote: {en: 'Shall I bring you {objects}?', hi: 'Kya main aapko {objects} laaun?'}
 offer_search: {en: 'Shall I look for {objects}?', hi: 'Kya main {objects} dhoondhun?'}
 ask_again: {en: 'Sorry, {question}', hi: 'Maaf kijiye, {question}'}
+which_spill: {en: 'Which spill: {choices}?', hi: 'Kaunsa: {choices}?'}
+where_spill: {en: 'Where is the spill?', hi: 'Kahan gira hai?'}
+where_sort: {en: 'Where are the things to go through?', hi: 'Kahan ki cheezein dekhoon?'}
+is_it_on: {en: 'Is {appliance} on right now?', hi: 'Kya {appliance} abhi chalu hai?'}
 
 # Refusals.
-too_heavy: {en: '{object} is too heavy for me; I carry up to {grams} grams.',
+too_heavy: {en: '{object} {is} too heavy for me; I carry up to {grams} grams.',
             hi: '{object} mere liye bahut bhaari hai; main {grams} gram tak utha sakta hoon.'}
-too_flat: {en: '{object} is lying flat {at}; I can''t pick it up yet.',
+too_flat: {en: '{object} {is} lying flat {at}; I can''t pick it up yet.',
            hi: '{object} {at} sapaat pada hai; abhi main use utha nahi sakta.'}
-too_wide: {en: '{object} is wider than my hand.', hi: '{object} mere haath se chauda hai.'}
+too_wide: {en: '{object} {is} wider than my hand.', hi: '{object} mere haath se chauda hai.'}
 cant_pick: {en: 'I can''t pick up {object}.', hi: 'Main {object} nahi utha sakta.'}
-never_medicine: {en: 'I don''t handle medicines.', hi: 'Main dawaiyan nahi uthaata.'}
 never_sharp: {en: 'I don''t handle knives or scissors.', hi: 'Main chaaku ya kainchi nahi uthaata.'}
 it_is_at: {en: '{Object} {is} {at}.', hi: '{Object} {at} {is}.'}
 cant_open: {en: 'I can''t open {fixture} yet.', hi: 'Main abhi {fixture} nahi khol sakta.'}
@@ -72,6 +82,18 @@ too_many_steps: {en: 'One or two things at a time, please.', hi: 'Ek ya do kaam 
 unknown_word: {en: 'I don''t know a "{word}" yet.', hi: 'Mujhe "{word}" abhi nahi pata.'}
 nothing_to_tidy: {en: 'Everything is already in its place.', hi: 'Sab kuch apni jagah par hai.'}
 already_there: {en: '{Object} {is} already {at}.', hi: '{Object} pehle se {at} {is}.'}
+already_on: {en: '{Appliance} {is} already on.', hi: '{Appliance} pehle se chalu {is}.'}
+already_off: {en: '{Appliance} {is} already off.', hi: '{Appliance} pehle se band {is}.'}
+nothing_to_clear: {en: 'There is nothing for me to clear {at}.',
+                   hi: '{at} hatane layak kuch nahi hai.'}
+none_seen: {en: 'I don''t see any {thing} around.', hi: 'Mujhe koi {thing} nahi dikh raha.'}
+left_out_one: {en: 'I can''t pick up {objects}, so I''ll leave it.',
+               hi: '{objects} main nahi utha sakta, use chhod raha hoon.'}
+left_out_many: {en: 'I can''t pick up {objects}, so I''ll leave them.',
+                hi: '{objects} main nahi utha sakta, unhe chhod raha hoon.'}
+cant_wipe: {en: 'I can''t wipe yet.', hi: 'Main abhi ponchh nahi sakta.'}
+no_cloth: {en: 'I need my cloth for that, and I don''t know where it is.',
+           hi: 'Iske liye mujhe kapda chahiye, aur woh kahan hai pata nahi.'}
 
 # Answers.
 battery: {en: 'Battery is at {percent} percent.', hi: 'Battery {percent} percent hai.'}
@@ -93,3 +115,27 @@ gave_up: {en: 'Okay, leaving it.', hi: 'Theek hai, rehne dete hain.'}
 # Verb forms for it_is_at.
 is_one: {en: is, hi: hai}
 is_many: {en: are, hi: hain}
+
+# The task executive, while it works and when it is done.
+ex_done: {en: 'Done.', hi: 'Ho gaya.'}
+ex_stopped: {en: 'Okay, I''ve stopped.', hi: 'Theek hai, ruk gaya.'}
+ex_failed: {en: 'Sorry, I couldn''t do that.', hi: 'Maaf kijiye, main yeh nahi kar paaya.'}
+ex_not_found: {en: 'I couldn''t find {object}.', hi: '{object} nahi mila.'}
+ex_cant_pick: {en: 'I couldn''t pick up {object}.', hi: 'Main {object} nahi utha paaya.'}
+ex_cant_put: {en: 'I couldn''t put {object} {at}.', hi: 'Main {object} {at} nahi rakh paaya.'}
+ex_cant_reach: {en: 'I couldn''t get to {place}.', hi: 'Main {place} tak nahi pahunch paaya.'}
+ex_left_here: {en: 'I''ve put {object} down {at}.', hi: '{object} {at} rakh diya hai.'}
+ex_cant_wipe: {en: 'I couldn''t wipe up the spill {at}.', hi: '{at} gira hua nahi ponchh paaya.'}
+ex_wipe_partial: {en: 'I couldn''t get all of the spill {at}; please have a look.',
+                  hi: '{at} poora nahi ponchh paaya; ek baar dekh lijiye.'}
+ex_is_trash: {en: 'Is {object} trash?', hi: 'Kya {object} kachra hai?'}
+ex_thrown: {en: 'I threw away {objects}.', hi: '{objects} phenk diya.'}
+ex_kept: {en: 'I put {objects} back {at}.', hi: '{objects} wapas {at} rakh diya.'}
+ex_nothing_to_sort: {en: 'I see nothing to go through {at}.', hi: '{at} dekhne layak kuch nahi hai.'}
+ex_cant_press: {en: 'I couldn''t press the switch for {appliance}.',
+                hi: 'Main {appliance} ka switch nahi daba paaya.'}
+ex_standby: {en: 'If {appliance} stays on standby, the remote is {at}.',
+             hi: 'Agar {appliance} standby par rahe, to remote {at} hai.'}
+yes_word: {en: 'yes', hi: 'haan'}
+no_word: {en: 'no', hi: 'nahi'}
+

@@ -14,11 +14,16 @@ hindi:
   aata: आता
   aaya: आया
   abhi: अभी
+  agar: अगर
   agarbatti: अगरबत्ती
+  akhbaar: अख़बार
   almari: अलमारी
   apni: अपनी
   aur: और
+  baar: बार
+  baaya: बायाँ
   baayi: बाईं
+  bachche: बच्चे
   badal: बदल
   bahut: बहुत
   balti: बाल्टी
@@ -29,6 +34,7 @@ hindi:
   chaabi: चाबी
   chaadar: चादर
   chaaku: चाकू
+  chahiye: चाहिए
   chal: चल
   chalta: चलता
   chalu: चालू
@@ -37,47 +43,70 @@ hindi:
   chauda: चौड़ा
   chaudi: चौड़ी
   cheez: चीज़
+  cheezein: चीज़ें
   chhod: छोड़
   chhoti: छोटी
   daal: डाल
+  daaya: दायाँ
   daayi: दाईं
+  daba: दबा
   dabba: डब्बा
   daraaz: दराज़
   darwaza: दरवाज़ा
   darwaze: दरवाज़े
+  dawai: दवाई
   dawaiyan: दवाइयाँ
+  dekh: देख
+  dekhne: देखने
+  dekhoon: देखूँ
   deta: देता
   dete: देते
   dhoondhta: ढूँढता
   dhoondhun: ढूँढूँ
   dijiye: दीजिए
+  dikh: दिख
+  dikhata: दिखाता
   diya: दिया
   do: दो
   dupatta: दुपट्टा
   ek: एक
+  farsh: फ़र्श
   gaya: गया
+  gira: गिरा
+  gola: गोला
+  haan: हाँ
   haath: हाथ
   hai: है
   hain: हैं
+  hatane: हटाने
   hilaata: हिलाता
   ho: हो
   hone: होने
   hoon: हूँ
+  hua: हुआ
   is: इस
+  iske: इसके
   ja: जा
   jaata: जाता
   jaaun: जाऊँ
   jagah: जगह
   jalaata: जलाता
   jhaadu: झाड़ू
+  joota: जूता
+  joote: जूते
   ka: का
+  kaagaz: काग़ज़
   kaam: काम
+  kachra: कचरा
   kahan: कहाँ
   kainchi: कैंची
   kamre: कमरे
+  kapda: कपड़ा
   kapde: कपड़े
   kar: कर
+  karke: करके
   karta: करता
+  kaunsa: कौनसा
   kaunsi: कौनसी
   ke: के
   khol: खोल
@@ -88,12 +117,15 @@ hindi:
   kijiye: कीजिए
   kisi: किसी
   ko: को
+  koi: कोई
   kripya: कृपया
   kuch: कुछ
   kya: क्या
   laata: लाता
   laaun: लाऊँ
+  layak: लायक
   le: ले
+  lijiye: लीजिए
   liye: लिए
   maaf: माफ़
   main: मैं
@@ -101,6 +133,7 @@ hindi:
   matlab: मतलब
   mein: में
   mere: मेरे
+  mila: मिला
   mujhe: मुझे
   naachta: नाचता
   nahi: नहीं
@@ -109,14 +142,23 @@ hindi:
   neeche: नीचे
   paani: पानी
   paas: पास
+  paaya: पाया
   pada: पड़ा
+  pahunch: पहुँच
   pankha: पंखा
   par: पर
   pata: पता
+  patta: पत्ता
   pehle: पहले
+  phenk: फेंक
   phir: फिर
   pocha: पोछा
+  ponchh: पोंछ
+  ponchhta: पोंछता
+  poochhta: पूछता
+  poora: पूरा
   raha: रहा
+  rahe: रहे
   rahi: रही
   rakh: रख
   rakhoon: रखूँ
@@ -137,13 +179,17 @@ hindi:
   tarah: तरह
   tauliya: तौलिया
   thali: थाली
+  thaliyan: थालियाँ
   theek: ठीक
   thoda: थोड़ा
+  to: तो
+  unhe: उन्हें
   upar: ऊपर
   use: उसे
   utha: उठा
   uthaata: उठाता
   wala: वाला
+  wapas: वापस
   woh: वो
   ya: या
   yaad: याद
@@ -164,33 +210,55 @@ english:
   bench: बेंच
   bottle: बोतल
   cabinet: कैबिनेट
+  ceramic: सिरेमिक
   charge: चार्ज
   charger: चार्जर
+  chips: चिप्स
   chocolate: चॉकलेट
+  coffee: कॉफ़ी
+  dining: डाइनिंग
   door: डोर
   dressing: ड्रेसिंग
   drinks: ड्रिंक्स
+  dustbin: डस्टबिन
+  duster: डस्टर
   fold: फ़ोल्ड
   fridge: फ़्रिज
   g: जी
   geyser: गीज़र
   glass: गिलास
   gram: ग्राम
+  hall: हॉल
+  juice: जूस
   kitchen: किचन
+  lamp: लैंप
   laundry: लॉन्ड्री
   light: लाइट
+  lights: लाइट्स
   mug: मग
+  packet: पैकेट
   parle: पारले
   percent: परसेंट
   phone: फ़ोन
+  plate: प्लेट
+  platform: प्लेटफ़ॉर्म
   please: प्लीज़
+  rack: रैक
   remote: रिमोट
   shirt: शर्ट
+  shoe: शू
+  sink: सिंक
   sliding: स्लाइडिंग
+  sneakers: स्नीकर्स
+  sofa: सोफ़ा
   stand: स्टैंड
+  standby: स्टैंडबाय
   steel: स्टील
+  switch: स्विच
+  switchboard: स्विचबोर्ड
   table: टेबल
   toothpaste: टूथपेस्ट
   tray: ट्रे
+  tube: ट्यूब
   tv: टीवी
   window: विंडो

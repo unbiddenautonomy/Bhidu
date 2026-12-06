@@ -25,8 +25,8 @@ PUNCTUATION = '.,!?;:"()[]{}'
 WORD_LISTS = (
     ('fillers', 'filler'), ('then', 'then'), ('also', 'also'), ('all', 'all'), ('me', 'me'),
     ('here', 'here'), ('pronouns', 'pronoun'), ('arm', 'arm'), ('cold', 'cold'),
-    ('to_after', 'to_after'), ('to_before', 'to_before'), ('from_after', 'from_after'),
-    ('from_before', 'from_before'),
+    ('spill', 'spill'), ('to_after', 'to_after'), ('to_before', 'to_before'),
+    ('from_after', 'from_after'), ('from_before', 'from_before'),
 )
 
 
@@ -208,6 +208,14 @@ class Lexicon:
     def place(self, pid):
         return self.places.get(pid) or {}
 
+    def surfaces(self):
+        """Return the furniture tops places stand for, such as dining_table."""
+        return {p['surface'] for p in self.places.values() if p.get('surface')}
+
+    def cloths(self):
+        """Return the objects Bhidu wipes with."""
+        return [oid for oid, o in self.objects.items() if o.get('cloth')]
+
     def members(self, cls):
         return [oid for oid, o in self.objects.items() if o.get('class') == cls]
 
@@ -239,8 +247,28 @@ class Lexicon:
         return ', '.join(names[:-1]) + word + names[-1]
 
     def objects_text(self, oids, lang):
-        return self.join([self.name('object', o, lang) if o in self.objects
-                          else self.say_unknown_object(o, lang) for o in oids], lang)
+        """Name things for a reply: a pair by its pair name, alike things as "the thalis"."""
+        pair_of = {}
+        for cls, entry in self.classes.items():
+            both = [o for o in oids if self.obj(o).get('class') == cls]
+            if entry.get('pair') and entry.get(lang) and len(both) > 1:
+                pair_of.update({o: entry[lang] for o in both})
+        groups = {}
+        for oid in oids:
+            if oid in pair_of:
+                name = pair_of[oid]
+            elif oid in self.objects:
+                name = self.name('object', oid, lang)
+            else:
+                name = self.say_unknown_object(oid, lang)
+            groups.setdefault(name, []).append(oid)
+        names = []
+        for name, group in groups.items():
+            entry = self.obj(group[0])
+            if len(group) > 1 and group[0] not in pair_of:
+                name = entry.get(f'many_{lang}') or entry.get('many_en') or name
+            names.append(name)
+        return self.join(names, lang)
 
     def say_unknown_object(self, oid, lang):
         return {'en': 'that', 'hi': 'woh'}.get(lang, 'that') if oid == 'on_tray' else oid

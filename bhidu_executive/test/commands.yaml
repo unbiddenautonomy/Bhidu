@@ -4,6 +4,7 @@
 #
 #   say:    what is said. A list is a conversation: each line after the first answers Bhidu.
 #   also:   other ways of saying the first line that must give the same result.
+#   home:   the world snapshot (config/worlds), bedroom_suite unless given.
 #   world:  changes to the world snapshot for this entry.
 #   expect: the result of the last line, one of
 #     goal:            the task goal's steps, exactly
@@ -249,11 +250,15 @@
   expect: {control: pause}
 
 # ----- refused -----
-- job: refused
+- job: medicine
   say: meri dawai laao
-  also: [bring my medicines, dawai de do]
-  expect: {refusal: never_medicine}
-  says: [bedside]
+  also: [bring my medicines, dawai de do, दवाई लाओ, dawai ka dabba laao]
+  expect: {goal: [{intent: fetch, objects: [medicine_box], to: {person: nachi}}]}
+- job: medicine
+  say: dawai ka patta laao
+  also: [bring the medicine strip]
+  expect: {refusal: too_flat}
+  world: {objects: {medicine_box: null}}
 - job: refused
   say: chaku laao
   also: [bring me the scissors]
@@ -317,3 +322,198 @@
   say: asdf qwer
   also: [wo kya hai]
   expect: {not_understood: true}
+
+# ----- the living room (home: living_room, BotCore's DEMO living room) -----
+- job: dishes
+  home: living_room
+  say: plates le jao
+  also: [take the plates, thaliyan sink mein rakh do, bartan utha lo, put the plates in the sink,
+         dining table se plates hata do, प्लेट्स ले जाओ]
+  expect: {goal: [{intent: move, objects: [steel_thali_1, steel_thali_2, steel_thali_3],
+                   to: {place: kitchen_sink}}]}
+  says: [ceramic]
+- job: dishes
+  home: living_room
+  say: dining table saaf karo
+  also: [clear the dining table, dining table khaali karo, khaane ki table saaf kar do]
+  expect: {goal: [{intent: move, objects: [steel_thali_1, steel_thali_2, steel_thali_3,
+                                           steel_glass], to: {place: kitchen_sink}}]}
+- job: dishes
+  home: living_room
+  say: thali laao
+  also: [bring me a plate]
+  expect: {goal: [{intent: fetch, objects: [steel_thali_1], to: {person: nachi, place: sofa}}]}
+- job: dishes
+  home: living_room
+  say: ceramic plate utha lo
+  expect: {refusal: too_heavy}
+- job: spills
+  home: living_room
+  say: spill saaf karo
+  also: [clean the spill, jo gira hai woh saaf karo, wipe the spill]
+  expect: {question: [Sofa ke paas, dining table par]}
+- job: spills
+  home: living_room
+  say: [spill saaf karo, sofa wala]
+  also: []
+  expect: {goal: [{intent: wipe, at: {place: sofa}, surface: floor, spill: floor_by_sofa}]}
+- job: spills
+  home: living_room
+  say: [clean the spill, the second]
+  expect: {goal: [{intent: wipe, at: {place: dining_table}, surface: dining_table,
+                   spill: dining_table_end}]}
+- job: spills
+  home: living_room
+  say: sofa ke paas jo gira hai usse kapde se saaf karo
+  also: [wipe the spill by the sofa, sofa ke paas ponchh do, farsh pe gira hua ponchho]
+  expect: {goal: [{intent: wipe, at: {place: sofa}, surface: floor, spill: floor_by_sofa}]}
+- job: spills
+  home: living_room
+  say: dining table ponchho
+  also: [wipe the dining table, dining table pe gira hua saaf karo]
+  expect: {goal: [{intent: wipe, at: {place: dining_table}, surface: dining_table,
+                   spill: dining_table_end}]}
+- job: spills
+  home: living_room
+  say: sab spills saaf karo
+  also: [wipe all the spills]
+  expect: {goal: [{intent: wipe, at: {place: sofa}, surface: floor, spill: floor_by_sofa},
+                  {intent: wipe, at: {place: dining_table}, surface: dining_table,
+                   spill: dining_table_end}]}
+- job: spills
+  home: living_room
+  say: coffee table ponchh do
+  expect: {goal: [{intent: wipe, at: {place: coffee_table}, surface: coffee_table}]}
+- job: spills
+  home: living_room
+  say: sofa ke paas paani gira hai
+  also: [I spilled water by the sofa]
+  expect: {question: yesno}
+  says: [sofa]
+- job: spills
+  home: living_room
+  say: [sofa ke paas paani gira hai, haan]
+  expect: {goal: [{intent: wipe, at: {place: sofa}, surface: floor, spill: floor_by_sofa}]}
+- job: spills
+  home: living_room
+  say: pocha laga do
+  also: [mop the floor]
+  expect: {refusal: cant_sweep}
+- job: spills
+  say: spill saaf karo
+  expect: {refusal: no_cloth}
+- job: shoes
+  home: living_room
+  say: joote laao
+  also: [bring the shoes, bachchon ke joote le aao, जूते लाओ]
+  expect: {goal: [{intent: fetch, objects: [kids_shoe_left, kids_shoe_right],
+                   to: {person: nachi, place: sofa}}]}
+- job: shoes
+  home: living_room
+  say: chappal laao
+  also: [bring my slippers]
+  expect: {goal: [{intent: fetch, objects: [slipper_left, slipper_right],
+                   to: {person: nachi, place: sofa}}]}
+- job: shoes
+  home: living_room
+  say: mere joote laao
+  also: [bring my shoes, sneakers laao]
+  expect: {refusal: too_wide}
+- job: shoes
+  home: living_room
+  say: joote shoe rack pe rakh do
+  world: {objects: {kids_shoe_left: sofa, kids_shoe_right: sofa}}
+  also: [put the shoes on the shoe rack]
+  expect: {goal: [{intent: move, objects: [kids_shoe_left, kids_shoe_right],
+                   to: {place: shoe_rack}}]}
+- job: trash
+  home: living_room
+  say: kachra phenk do
+  also: [throw the trash in the dustbin, kachra dustbin mein daal do, kachra uthao,
+         throw away the trash, कचरा फेंक दो, take out the rubbish]
+  expect: {goal: [{intent: move, objects: [paper_ball, juice_box], to: {place: dustbin}}]}
+  says: [chips]
+- job: trash
+  home: living_room
+  say: juice ka dabba phenk do
+  also: [throw the juice box away, juice box dustbin mein daal do]
+  expect: {goal: [{intent: move, objects: [juice_box], to: {place: dustbin}}]}
+- job: trash
+  home: living_room
+  say: remote phenk do
+  also: [throw away the tv remote]
+  expect: {question: yesno}
+  says: [dustbin]
+- job: trash
+  say: kachra phenk do
+  expect: {answer: kachra}
+- job: trash
+  home: living_room
+  say: coffee table ki har cheez utha ke poochho kachra hai ya nahi
+  also: [pick each item on the coffee table and ask me if it is trash,
+         coffee table pe jo hai ek ek karke dikhao aur poochho,
+         go through the things on the coffee table one by one]
+  expect: {goal: [{intent: sort, at: {place: coffee_table},
+                   objects: [tv_remote, paper_ball, juice_box]}]}
+- job: trash
+  home: living_room
+  say: [ek ek karke poochho kya kachra hai, coffee table]
+  expect: {goal: [{intent: sort, at: {place: coffee_table},
+                   objects: [tv_remote, paper_ball, juice_box]}]}
+- job: trash
+  home: living_room
+  say: coffee table saaf karo
+  also: [clear the coffee table]
+  expect: {goal: [{intent: move, objects: [tv_remote], to: {place: tv_bench}},
+                  {intent: move, objects: [paper_ball, juice_box], to: {place: dustbin}}]}
+- job: switches
+  home: living_room
+  say: tv chalu karo
+  also: [switch on the tv, turn on the TV, टीवी चालू करो, tv on kar do]
+  expect: {goal: [{intent: switch, appliance: tv, state: 'on', switches: [tv_socket]}]}
+- job: switches
+  home: living_room
+  say: lights band karo
+  world: {switches: {main_light: {board: switchboard, state: 'on'},
+                     lamp: {board: switchboard, state: 'on'}}}
+  also: [switch off the lights, saari lights bujha do, turn off the lights]
+  expect: {goal: [{intent: switch, appliance: light, state: 'off', switches: [main_light, lamp]}]}
+- job: switches
+  home: living_room
+  say: lights band karo
+  world: {switches: {lamp: {board: switchboard, state: 'on'}}}
+  expect: {goal: [{intent: switch, appliance: light, state: 'off', switches: [lamp]}]}
+- job: switches
+  home: living_room
+  say: switch off the lights
+  also: [turn off the lights]
+  expect: {answer: already off}
+- job: switches
+  home: living_room
+  say: lights band karo
+  expect: {answer: pehle se band}
+- job: switches
+  home: living_room
+  say: pankha chalao
+  world: {switches: {fan: {board: switchboard, state: unknown}}}
+  also: [turn on the fan]
+  expect: {question: yesno}
+- job: switches
+  home: living_room
+  say: [pankha chalao, nahi]
+  world: {switches: {fan: {board: switchboard, state: unknown}}}
+  expect: {goal: [{intent: switch, appliance: fan, state: 'on', switches: [fan]}]}
+- job: switches
+  home: living_room
+  say: [pankha chalao, haan]
+  world: {switches: {fan: {board: switchboard, state: unknown}}}
+  expect: {answer: already on}
+- job: switches
+  say: lights band karo
+  expect: {refusal: cant_switch_off}
+- job: switches
+  home: living_room
+  say: tube light jala do aur fan chalao
+  also: [switch on the main light and the fan]
+  expect: {goal: [{intent: switch, appliance: tube_light, state: 'on', switches: [main_light]},
+                  {intent: switch, appliance: fan, state: 'on', switches: [fan]}]}
