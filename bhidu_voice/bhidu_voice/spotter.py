@@ -26,7 +26,9 @@ class KeywordSpotter:
         self.spellings = {w: list((spellings or {}).get(w, [w])) for w in words}
         self.lookup = {s: w for w, forms in self.spellings.items() for s in forms}
         grammar = sorted(self.lookup) + ['[unk]']
-        self.rec = vosk.KaldiRecognizer(vosk.Model(str(path)), STT_RATE, json.dumps(grammar))
+        # Vosk reads the grammar's JSON without decoding \u escapes, so keep Devanagari raw.
+        grammar = json.dumps(grammar, ensure_ascii=False)
+        self.rec = vosk.KaldiRecognizer(vosk.Model(str(path)), STT_RATE, grammar)
         self._seen = set()
 
     def push(self, frame):

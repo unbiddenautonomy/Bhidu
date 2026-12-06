@@ -52,6 +52,7 @@ jobs:
         run: pytest -v -s bhidu_voice/test --ignore=bhidu_voice/test/test_flake8.py
 
       - name: Benchmark
+        if: success() || failure()
         run: |
           python -m bhidu_voice.bench --out voice_bench \
             --engines ${{ github.event.inputs.engines || 'vosk vosk-grammar whisper-base whisper-small' }}

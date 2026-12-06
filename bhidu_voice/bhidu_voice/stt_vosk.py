@@ -19,7 +19,9 @@ class VoskStt(SpeechToText):
     def __init__(self, models_by_lang=None, grammar=None, fetch=False):
         import vosk
         vosk.SetLogLevel(-1)
-        self.grammar = json.dumps(list(grammar) + ['[unk]']) if grammar else None
+        # Vosk reads the grammar's JSON without decoding \u escapes, so keep Devanagari raw.
+        self.grammar = (json.dumps(list(grammar) + ['[unk]'], ensure_ascii=False)
+                        if grammar else None)
         self.models = {}
         for lang, name in (models_by_lang or models.VOSK_MODELS).items():
             path = models.fetch_vosk(name) if fetch else models.vosk_path(name)
