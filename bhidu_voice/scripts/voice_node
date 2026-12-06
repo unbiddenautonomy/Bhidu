@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from bhidu_voice.voice_node import main
+
+main()

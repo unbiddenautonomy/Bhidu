@@ -2,14 +2,27 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>bhidu_voice</name>
-  <version>0.1.0</version>
-  <description>The voice pipeline, as an HMI hub plugin.</description>
+  <version>0.2.0</version>
+  <description>The voice pipeline: swappable speech-to-text and text-to-speech engines, stop-word spotting, and the voice node.</description>
   <maintainer email="unbiddenautonomy@users.noreply.github.com">unbiddenautonomy</maintainer>
   <license>Proprietary</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
   <depend>bb_interfaces</depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- The engines (vosk, faster-whisper, piper-tts) are pip packages: see requirements.txt. -->
+
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>launch_testing</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+  <test_depend>python3-pytest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

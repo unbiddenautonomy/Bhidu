@@ -1,0 +1,66 @@
+# Speech test phrases: the 43 sample commands from the command-mapping plan, with each
+# "a / b" alternative as its own line, plus a few English phrasings from the intents table.
+# say:  how it is said, in Roman script (the reference for scoring)
+# deva: the same in Devanagari, which the Hindi voice reads to make synthetic speech
+# keys: the words that must survive recognition for the command to parse
+# Replace with bhidu_executive/test/commands.yaml once that corpus lands, and add your own
+# recordings as corpus/recorded/<id>.wav.
+commands:
+  - {id: water_1, lang: hinglish, say: "Bhidu, paani laao", deva: "भिडू, पानी लाओ", keys: [paani, laao]}
+  - {id: water_2, lang: en, say: "bring me the steel bottle", keys: [bring, steel, bottle]}
+  - {id: water_3, lang: hinglish, say: "fridge se thanda paani laao", deva: "फ्रिज से ठंडा पानी लाओ", keys: [fridge, thanda, paani, laao]}
+  - {id: water_4, lang: hinglish, say: "glass mein paani daal do", deva: "ग्लास में पानी डाल दो", keys: [glass, paani, daal]}
+  - {id: water_5, lang: hinglish, say: "khaali tumbler utha lo", deva: "खाली टम्बलर उठा लो", keys: [khaali, tumbler, utha]}
+  - {id: clothes_1, lang: hinglish, say: "kapde samet do", deva: "कपड़े समेट दो", keys: [kapde, samet]}
+  - {id: clothes_2, lang: en, say: "clean up the clothes", keys: [clean, clothes]}
+  - {id: clothes_3, lang: hinglish, say: "shirt utha ke laundry mein daal do", deva: "शर्ट उठा के लॉन्ड्री में डाल दो", keys: [shirt, utha, laundry, daal]}
+  - {id: clothes_4, lang: hinglish, say: "towel bathroom mein rakh do", deva: "टॉवल बाथरूम में रख दो", keys: [towel, bathroom, rakh]}
+  - {id: clothes_5, lang: hinglish, say: "mera dupatta de do", deva: "मेरा दुपट्टा दे दो", keys: [dupatta, de do]}
+  - {id: clothes_6, lang: hinglish, say: "chappal bed ke paas rakh do", deva: "चप्पल बेड के पास रख दो", keys: [chappal, bed, paas, rakh]}
+  - {id: clothes_7, lang: hinglish, say: "kapde tah kar do", deva: "कपड़े तह कर दो", keys: [kapde, tah]}
+  - {id: clothes_8, lang: en, say: "fold my clothes", keys: [fold, clothes]}
+  - {id: clothes_9, lang: hinglish, say: "bedsheet badal do", deva: "बेडशीट बदल दो", keys: [bedsheet, badal]}
+  - {id: remote_1, lang: hinglish, say: "remote kahan hai?", deva: "रिमोट कहाँ है?", keys: [remote, kahan]}
+  - {id: remote_2, lang: hinglish, say: "remote laao", deva: "रिमोट लाओ", keys: [remote, laao]}
+  - {id: remote_3, lang: hinglish, say: "TV ka remote laao", deva: "टीवी का रिमोट लाओ", keys: [tv, remote, laao]}
+  - {id: remote_4, lang: hinglish, say: "AC remote bed pe rakh do", deva: "एसी रिमोट बेड पे रख दो", keys: [ac, remote, bed, rakh]}
+  - {id: remote_5, lang: hinglish, say: "remote dhundo", deva: "रिमोट ढूंढो", keys: [remote, dhundo]}
+  - {id: remote_6, lang: hinglish, say: "AC band karo", deva: "एसी बंद करो", keys: [ac, band]}
+  - {id: snack_1, lang: hinglish, say: "chocolate laao", deva: "चॉकलेट लाओ", keys: [chocolate, laao]}
+  - {id: snack_2, lang: hinglish, say: "Parle-G le aao", deva: "पारले जी ले आओ", keys: [parle, aao]}
+  - {id: snack_3, lang: hinglish, say: "kuch khaane ko laao", deva: "कुछ खाने को लाओ", keys: [khaane, laao]}
+  - {id: snack_4, lang: hinglish, say: "chocolate aur chashma dono laao", deva: "चॉकलेट और चश्मा दोनों लाओ", keys: [chocolate, chashma, laao]}
+  - {id: snack_5, lang: hinglish, say: "fridge ke upar se masala tin utaro", deva: "फ्रिज के ऊपर से मसाला टिन उतारो", keys: [fridge, upar, masala, utaro]}
+  - {id: snack_6, lang: hinglish, say: "dabba utaro", deva: "डब्बा उतारो", keys: [dabba, utaro]}
+  - {id: charge_1, lang: hinglish, say: "charge pe jao", deva: "चार्ज पे जाओ", keys: [charge, jao]}
+  - {id: charge_2, lang: en, say: "go charge", keys: [go, charge]}
+  - {id: charge_3, lang: hinglish, say: "so jao", deva: "सो जाओ", keys: [so, jao]}
+  - {id: charge_4, lang: hinglish, say: "battery kitni hai?", deva: "बैटरी कितनी है?", keys: [battery, kitni]}
+  - {id: charge_5, lang: hinglish, say: "pehle remote laao, phir charge pe jao", deva: "पहले रिमोट लाओ, फिर चार्ज पे जाओ", keys: [remote, laao, phir, charge]}
+  - {id: move_1, lang: hinglish, say: "idhar aao", deva: "इधर आओ", keys: [idhar, aao]}
+  - {id: move_2, lang: hinglish, say: "bed ke paas jao", deva: "बेड के पास जाओ", keys: [bed, paas, jao]}
+  - {id: move_3, lang: hinglish, say: "bathroom mein jao", deva: "बाथरूम में जाओ", keys: [bathroom, jao]}
+  - {id: fun_1, lang: hinglish, say: "Bhidu, thoda naacho", deva: "भिडू, थोड़ा नाचो", keys: [naacho]}
+  - {id: fun_2, lang: en, say: "do a small dance", keys: [dance]}
+  - {id: fun_3, lang: hinglish, say: "haath hilao", deva: "हाथ हिलाओ", keys: [haath, hilao]}
+  - {id: fun_4, lang: en, say: "wave hello", keys: [wave, hello]}
+  - {id: fun_5, lang: hinglish, say: "namaste karo", deva: "नमस्ते करो", keys: [namaste]}
+  - {id: help_1, lang: hinglish, say: "ye bed pe rakh do", deva: "ये बेड पे रख दो", keys: [bed, rakh]}
+  - {id: help_2, lang: hinglish, say: "ye pakdo", deva: "ये पकड़ो", keys: [pakdo]}
+  - {id: help_3, lang: hinglish, say: "arm fold karo", deva: "आर्म फोल्ड करो", keys: [arm, fold]}
+  - {id: control_1, lang: hinglish, say: "ruko", deva: "रुको", keys: [ruko]}
+  - {id: control_2, lang: en, say: "stop", keys: [stop]}
+  - {id: control_3, lang: hinglish, say: "bas", deva: "बस", keys: [bas]}
+  - {id: control_4, lang: hinglish, say: "chalo", deva: "चलो", keys: [chalo]}
+  - {id: control_5, lang: hinglish, say: "rehne do", deva: "रहने दो", keys: [rehne]}
+  - {id: refuse_1, lang: hinglish, say: "meri dawai laao", deva: "मेरी दवाई लाओ", keys: [dawai, laao]}
+  - {id: refuse_2, lang: hinglish, say: "phone laao", deva: "फ़ोन लाओ", keys: [phone, laao]}
+  - {id: refuse_3, lang: hinglish, say: "diya jala do", deva: "दिया जला दो", keys: [diya, jala]}
+  - {id: refuse_4, lang: hinglish, say: "darwaza kholo", deva: "दरवाज़ा खोलो", keys: [darwaza, kholo]}
+  - {id: refuse_5, lang: hinglish, say: "bucket bathroom mein le jao", deva: "बकेट बाथरूम में ले जाओ", keys: [bucket, bathroom, jao]}
+  - {id: en_1, lang: en, say: "bring me the TV remote", keys: [bring, tv, remote]}
+  - {id: en_2, lang: en, say: "go to the fridge", keys: [go, fridge]}
+  - {id: en_3, lang: en, say: "come here", keys: [come, here]}
+  - {id: en_4, lang: en, say: "put the chappals by the bed", keys: [put, chappals, bed]}
+  - {id: en_5, lang: en, say: "what are you doing?", keys: [what, doing]}
+  - {id: en_6, lang: en, say: "fold your arm", keys: [fold, arm]}
