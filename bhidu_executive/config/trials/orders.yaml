@@ -1,0 +1,52 @@
+# Orders for the virtual trials (bhidu_executive/trials.py): what a person says, in which
+# home, and what the home must look like afterwards. Every goal entry of the command
+# corpus (test/commands.yaml) is an order too, so this file holds the rest: the
+# living-room chores, doors, and orders of several steps.
+#
+#   say:          what is said; a list is a conversation, each line answering Bhidu.
+#   home:         the world snapshot in config/worlds, bedroom_suite unless given.
+#   world:        changes to the snapshot (objects, doors, held, tray, speaker_place).
+#   body:         changes to the body in language.yaml, such as doors: true.
+#   answers:      how the person answers questions asked while Bhidu works: yes or no.
+#   people_place: where the person is, when the snapshot does not say.
+#   expect:       end state beyond what the goal says: objects, switches, doors.
+
+# ----- the living room -----
+- {say: plates le jao, home: living_room}
+- {say: take the plates to the sink, home: living_room}
+- {say: [spill saaf karo, sofa wala], home: living_room}
+- {say: wipe the dining table, home: living_room}
+- {say: sofa ke paas ponchh do, home: living_room}
+- {say: joote laao, home: living_room}
+- {say: chappal laao, home: living_room}
+- {say: kachra phenk do, home: living_room}
+- {say: throw the trash in the dustbin, home: living_room}
+- {say: coffee table ki har cheez utha ke poochho kachra hai ya nahi, home: living_room,
+   answers: 'yes'}
+- {say: coffee table ki har cheez utha ke poochho kachra hai ya nahi, home: living_room,
+   answers: 'no'}
+- {say: tv chalu karo, home: living_room}
+- {say: lights band karo, home: living_room,
+   world: {switches: {main_light: {board: switchboard, state: 'on'},
+                      lamp: {board: switchboard, state: 'on'}}}}
+- {say: tube light jala do aur fan chalao, home: living_room}
+- {say: remote laao, home: living_room}
+- {say: plates le jao phir tv chalu karo, home: living_room}
+- {say: kachra phenk do phir charge pe jao, home: living_room}
+
+# ----- with things already in the hand or on the tray -----
+- {say: plates le jao, home: living_room, world: {held: tv_remote, objects: {tv_remote: null}}}
+- {say: tv chalu karo, home: living_room, world: {held: newspaper, objects: {newspaper: null}}}
+- {say: [spill saaf karo, sofa wala], home: living_room,
+   world: {held: juice_box, objects: {juice_box: null}}}
+
+# ----- doors, once the body has the door skill -----
+- {say: fridge kholo, body: {doors: true}}
+- {say: fridge band karo, body: {doors: true}, world: {doors: {fridge_door: open}}}
+- {say: open the bathroom door, body: {doors: true}}
+- {say: almari kholo, body: {doors: true}, world: {held: tv_remote, objects: {tv_remote: null}}}
+- {say: fridge se thanda paani laao, body: {doors: true}, people_place: bed_side,
+   world: {objects: {small_water_bottle: fridge_inside}}}
+- {say: fridge se thanda paani laao, body: {doors: true}, people_place: bed_side,
+   world: {objects: {small_water_bottle: fridge_inside}, doors: {fridge_door: open}}}
+- {say: chocolate fridge mein rakh do, body: {doors: true}}

@@ -19,20 +19,23 @@ class Belief:
     places: dict = field(default_factory=dict)  # object id -> lexicon place, or PERSON
     switches: dict = field(default_factory=dict)
     spills: dict = field(default_factory=dict)
+    doors: dict = field(default_factory=dict)  # fixture id -> open or closed
     speaker_place: str = None
 
     @classmethod
     def from_world(cls, world, robot_place=None):
         return cls(robot_place=robot_place, held=world.held(),
-                   tray=[o for o in world.tray() if o != 'on_tray'],
+                   tray=list(world.tray()),   # on_tray: a thing whose name isn't known
                    places=dict(world.locations),
                    switches={k: dict(v) for k, v in world.switches.items()},
                    spills={k: dict(v) for k, v in world.spills.items()},
+                   doors=dict(getattr(world, 'doors', {}) or {}),
                    speaker_place=world.speaker_place())
 
     def to_dict(self):
         return {'robot_place': self.robot_place, 'held': self.held, 'tray': list(self.tray),
-                'objects': dict(self.places), 'switches': self.switches, 'spills': self.spills}
+                'objects': dict(self.places), 'switches': self.switches, 'spills': self.spills,
+                'doors': self.doors}
 
     def where(self, oid):
         if oid == self.held:
@@ -66,6 +69,8 @@ class Belief:
         elif skill == 'press':
             switch = self.switches.setdefault(args['switch'], {'state': 'unknown'})
             switch['state'] = {'on': 'off', 'off': 'on'}.get(switch.get('state'), 'unknown')
+        elif skill == 'operate':
+            self.doors[args['fixture']] = 'open' if args['motion'] == 'open' else 'closed'
         elif skill == 'wipe' and args.get('spill'):
             if result.data.get('covered', 1.0) >= 0.95:
                 self.spills.pop(args['spill'], None)

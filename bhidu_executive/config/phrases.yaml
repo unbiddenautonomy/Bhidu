@@ -124,6 +124,13 @@ ex_not_found: {en: 'I couldn''t find {object}.', hi: '{object} nahi mila.'}
 ex_cant_pick: {en: 'I couldn''t pick up {object}.', hi: 'Main {object} nahi utha paaya.'}
 ex_cant_put: {en: 'I couldn''t put {object} {at}.', hi: 'Main {object} {at} nahi rakh paaya.'}
 ex_cant_reach: {en: 'I couldn''t get to {place}.', hi: 'Main {place} tak nahi pahunch paaya.'}
+ex_cant_reach_for: {en: 'I couldn''t get to {place} for {object}.',
+                    hi: 'Main {object} ke liye {place} tak nahi pahunch paaya.'}
+ex_cant_open: {en: 'I couldn''t open {fixture}.', hi: 'Main {fixture} nahi khol paaya.'}
+ex_left_open: {en: 'I couldn''t close {fixture}; please close it.',
+               hi: 'Main {fixture} band nahi kar paaya; band kar dijiye.'}
+ex_put_back: {en: 'I''ve put {objects} back {at}.', hi: '{objects} wapas {at} rakh diya hai.'}
+ex_still_aboard: {en: 'I still have {objects} on my tray.', hi: 'Mere tray par abhi {objects} hai.'}
 ex_left_here: {en: 'I''ve put {object} down {at}.', hi: '{object} {at} rakh diya hai.'}
 ex_cant_wipe: {en: 'I couldn''t wipe up the spill {at}.', hi: '{at} gira hua nahi ponchh paaya.'}
 ex_wipe_partial: {en: 'I couldn''t get all of the spill {at}; please have a look.',
