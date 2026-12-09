@@ -132,8 +132,10 @@ def work_door(ctx, door, motion):
 
 
 def open_way(ctx, place):
-    """Open the door in front of a place if it is closed. Return the door opened, '' when
-    none had to be, or None when it would not open."""
+    """Open the door in front of a place if it is closed.
+
+    Return the door opened, '' when none had to be, or None when it would not open.
+    """
     door = door_in_way(ctx, place)
     if door is None:
         return ''

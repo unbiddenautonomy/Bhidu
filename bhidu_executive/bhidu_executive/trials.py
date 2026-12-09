@@ -190,7 +190,7 @@ def goal_objects(goal):
 
 
 def destination(goal):
-    """The place carried things go to, if the goal carries things."""
+    """Return the place carried things go to, if the goal carries things."""
     for step in reversed(goal['steps']):
         if step['intent'] in CARRY_INTENTS:
             return (step.get('to') or {}).get('place')
@@ -198,7 +198,7 @@ def destination(goal):
 
 
 def other_place(lex, data, oid):
-    """A place, reached from another saved place, where a moved thing could turn up."""
+    """Return a place, reached from another saved place, where a moved thing could be."""
     here = lex.place((data.get('objects') or {}).get(oid, '')).get('nav')
     for place in dict.fromkeys((data.get('objects') or {}).values()):
         entry = lex.place(place)
@@ -356,8 +356,10 @@ class _Counted:
 
 
 class _Stopper:
-    """Make the nth call of the home answer SAFETY_STOP, or PREEMPTED for a cancel (a
-    cancel of the task cancels the running skill, as RosSkills does)."""
+    """Make the nth call of the home answer SAFETY_STOP, or PREEMPTED for a cancel.
+
+    A cancel of the task cancels the running skill, as RosSkills does.
+    """
 
     @staticmethod
     def install(fake, kind, stop_at):
@@ -392,7 +394,7 @@ def _named(trial, lex, oid):
 
 
 def expected_state(goal, lex, order, data):
-    """What the home must look like after the goal: object -> place, and other state."""
+    """Return what the home must look like after the goal: object -> place, and the rest."""
     objects, switches, doors, spills_gone, robot = {}, {}, {}, [], None
     people = order.people_place or data.get('speaker_place')
     for n, step in enumerate(goal['steps']):
