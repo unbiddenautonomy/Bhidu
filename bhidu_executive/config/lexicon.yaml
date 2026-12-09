@@ -562,19 +562,25 @@ places:
 
 # Doors, drawers and the like (BotCore fixture names). OperateFixture handles them.
 fixtures:
+  # nav: the saved place the base stands at to work it (bb_sim manipulation.py plans the
+  # exact stand and the re-grasps).
   bedroom_door: {say: [darwaza, door, bedroom door, kamre ka darwaza, main door],
-                 en: the door, hi: darwaza}
-  fridge_door: {say: [fridge, frij, fridge ka darwaza, fridge door], en: the fridge, hi: fridge}
+                 en: the door, hi: darwaza, nav: start}
+  fridge_door: {say: [fridge, frij, fridge ka darwaza, fridge door], en: the fridge, hi: fridge,
+                nav: fridge}
   bathroom_door: {say: [bathroom ka darwaza, bathroom door], en: the bathroom door,
-                  hi: bathroom ka darwaza}
-  wardrobe_door_3: {say: [almari, wardrobe, almirah, cupboard], en: the wardrobe, hi: almari}
-  tall_cabinet_door: {say: [cabinet, tall cabinet], en: the cabinet, hi: cabinet}
+                  hi: bathroom ka darwaza, nav: bathroom_door}
+  wardrobe_door_3: {say: [almari, wardrobe, almirah, cupboard], en: the wardrobe, hi: almari,
+                    nav: dressing}
+  tall_cabinet_door: {say: [cabinet, tall cabinet], en: the cabinet, hi: cabinet, nav: start}
   glass_door_dressing: {say: [glass door, sheeshe ka darwaza], en: the glass door,
-                        hi: sheeshe ka darwaza}
-  bedside_drawer: {say: [drawer, daraaz, bedside drawer], en: the drawer, hi: daraaz}
+                        hi: sheeshe ka darwaza, nav: dressing}
+  bedside_drawer: {say: [drawer, daraaz, bedside drawer], en: the drawer, hi: daraaz,
+                   nav: bed_side}
   tv_unit_drawer: {say: [tv drawer, tv ka drawer, tv ki daraaz], en: the TV drawer,
-                   hi: TV ki daraaz}
-  alcove_sliding_door: {say: [sliding door], en: the sliding door, hi: sliding door}
+                   hi: TV ki daraaz, nav: tv}
+  alcove_sliding_door: {say: [sliding door], en: the sliding door, hi: sliding door,
+                        nav: bathroom_door}
 
 # Things that are switched on and off. remote: the object that does, which Bhidu offers to
 # bring. switches: the wall switches that run it (BotCore's living_room_items.yaml, DEMO),

@@ -80,13 +80,19 @@ def say(ctx, key, **fields):
     yield call('say', text=cap(ctx.phrase(key, **fields)), lang=ctx.lang)
 
 
-def go(ctx, place):
-    """Drive to where a lexicon place is reached from, unless already there."""
+def go(ctx, place, fetching=None):
+    """Drive to where a lexicon place is reached from, unless already there.
+
+    fetching: the things it was going for, named when the way is blocked.
+    """
     target = ctx.nav(place)
     if ctx.belief.robot_place == target:
         return True
     result = yield call('go_to', place=target)
-    if not result.ok:
+    if not result.ok and fetching:
+        yield from say(ctx, 'ex_cant_reach_for', place=ctx.place_name(place),
+                       object=ctx.names(fetching))
+    elif not result.ok:
         yield from say(ctx, 'ex_cant_reach', place=ctx.place_name(place))
     return result.ok
 
@@ -98,6 +104,48 @@ def free_hand(ctx):
         return True
     result = yield call('to_tray', object=held)
     return result.ok
+
+
+def door_in_way(ctx, place):
+    """Return the door in front of a place that the belief has closed, or None."""
+    door = ctx.lex.place(place or '').get('behind')
+    if door and ctx.belief.doors.get(door, 'closed') != 'open':
+        return door
+    return None
+
+
+def work_door(ctx, door, motion):
+    """Open or close a door from where it is worked, with the hand free. Say why if not."""
+    if not (yield from free_hand(ctx)):
+        return False
+    stand = (ctx.lex.fixtures.get(door) or {}).get('nav')
+    if stand and ctx.belief.robot_place != stand:
+        result = yield call('go_to', place=stand)
+        if not result.ok:
+            yield from say(ctx, 'ex_cant_reach', place=ctx.lex.name('fixture', door, ctx.lang))
+            return False
+    result = yield call('operate', fixture=door, motion=motion)
+    if not result.ok:
+        yield from say(ctx, 'ex_cant_open' if motion == 'open' else 'ex_left_open',
+                       fixture=ctx.lex.name('fixture', door, ctx.lang))
+    return result.ok
+
+
+def open_way(ctx, place):
+    """Open the door in front of a place if it is closed.
+
+    Return the door opened, '' when none had to be, or None when it would not open.
+    """
+    door = door_in_way(ctx, place)
+    if door is None:
+        return ''
+    return door if (yield from work_door(ctx, door, 'open')) else None
+
+
+def close_behind(ctx, door):
+    """Close a door this step opened; what is in the hand rides on the tray meanwhile."""
+    if door:
+        yield from work_door(ctx, door, 'close')
 
 
 def pick_up(ctx, oid, hint=None):
@@ -114,15 +162,26 @@ def pick_up(ctx, oid, hint=None):
         if where is None:
             yield from say(ctx, 'ex_not_found', object=ctx.name(oid))
             return False
-    if not (yield from go(ctx, where)):
+    if not (yield from go(ctx, where, fetching=[oid])):
+        return False
+    opened = yield from open_way(ctx, where)
+    if opened is None:
         return False
     result = yield call('pick', object=oid, place=where)
+    if opened:
+        if result.ok and not (yield from free_hand(ctx)):
+            pass   # no room on the tray: the door stays open, and close_behind says so
+        yield from close_behind(ctx, opened)
+        if result.ok and ctx.belief.where(oid) == 'tray' and ctx.belief.held is None:
+            taken = yield call('from_tray', object=oid)
+            if not taken.ok:
+                return False
     if result.code == S.NOT_FOUND:
         # Not where it was: ask the camera, and try once more where it is now.
         ctx.belief.places.pop(oid, None)
         found = yield call('find', object=oid, place='')
         moved = ctx.belief.where(oid) if found.ok else None
-        if moved not in (None, PERSON, where) and (yield from go(ctx, moved)):
+        if moved not in (None, PERSON, where) and (yield from go(ctx, moved, fetching=[oid])):
             result = yield call('pick', object=oid, place=moved)
         if result.code == S.NOT_FOUND:
             ctx.belief.places.pop(oid, None)
@@ -152,7 +211,8 @@ def carry(ctx, oids, place=None, person=None):
     """Take things to a place, or hand them to a person at a place, a tray load a trip.
 
     Returns the things delivered. Things already in the hand or on the tray are not
-    picked again.
+    picked again. What can't be delivered (the way is blocked, nobody takes it) is put
+    back where it came from, and Bhidu says so, so nothing rides around on the tray.
     """
     delivered = [o for o in oids if place and person is None and ctx.belief.where(o) == place]
     on_board = [o for o in oids if ctx.belief.where(o) in ('hand', 'tray')]
@@ -161,14 +221,17 @@ def carry(ctx, oids, place=None, person=None):
     to_pick = [o for o in oids if o not in on_board and o not in delivered]
     if not to_pick and not on_board:
         return delivered
+    origin = {}
     for load in loads(ctx, to_pick) or [[]]:
         picked = list(on_board)
         on_board = []
         for oid in load:
             if ctx.belief.held is not None and not (yield from free_hand(ctx)):
                 break
+            came_from = ctx.belief.where(oid)
             if (yield from pick_up(ctx, oid)):
                 picked.append(oid)
+                origin[oid] = came_from
         if not picked:
             continue
         # The last thing picked rides in the hand and goes first; the rest are on the tray.
@@ -176,7 +239,16 @@ def carry(ctx, oids, place=None, person=None):
         # A person whose place isn't known: their id is the place (where they were last seen).
         target = place or ctx.belief.speaker_place or person
         if not (yield from go(ctx, target)):
+            yield from put_back(ctx, picked, origin)
             return delivered
+        opened = (yield from open_way(ctx, target)) if person is None else ''
+        if opened is None:
+            yield from put_back(ctx, picked, origin)
+            return delivered
+        if opened and ctx.belief.held is None:
+            first = next((o for o in picked if ctx.belief.where(o) == 'tray'), None)
+            if first is not None:
+                yield call('from_tray', object=first)
         for oid in picked:
             if ctx.belief.where(oid) == 'tray':
                 if ctx.belief.held is not None:
@@ -197,9 +269,53 @@ def carry(ctx, oids, place=None, person=None):
                 result = yield call('place', place=target, object=oid)
             if result.ok:
                 delivered.append(oid)
-            else:
+            elif person is None:
                 yield from say(ctx, 'ex_cant_put', object=ctx.name(oid), at=ctx.at(target))
+        yield from close_behind(ctx, opened)
+        yield from put_back(ctx, [o for o in picked if o not in delivered], origin)
     return delivered
+
+
+def put_back(ctx, oids, origin):
+    """Put things that could not be delivered back where they came from, and say so.
+
+    A thing with no known origin goes to its home in the lexicon; one with neither stays
+    on the tray, and Bhidu says it is there.
+    """
+    aboard = [o for o in oids if ctx.belief.where(o) in ('hand', 'tray')]
+    by_place = {}
+    for oid in aboard:
+        back = origin.get(oid)
+        if back in (None, 'hand', 'tray', PERSON):
+            back = ctx.lex.obj(oid).get('home')
+        by_place.setdefault(back, []).append(oid)
+    for back, things in by_place.items():
+        if back is None or not (yield from go(ctx, back)):
+            yield from say(ctx, 'ex_still_aboard', objects=ctx.names(things))
+            continue
+        opened = yield from open_way(ctx, back)
+        if opened is None:
+            yield from say(ctx, 'ex_still_aboard', objects=ctx.names(things))
+            continue
+        returned, kept = [], []
+        for oid in things:
+            if ctx.belief.where(oid) == 'tray':
+                if ctx.belief.held is not None and not (yield from free_hand(ctx)):
+                    kept.append(oid)
+                    continue
+                taken = yield call('from_tray', object=oid)
+                if not taken.ok:
+                    kept.append(oid)
+                    continue
+            result = yield call('place', place=back, object=oid)
+            (returned if result.ok else kept).append(oid)
+        if ctx.belief.held is not None:
+            yield from free_hand(ctx)
+        yield from close_behind(ctx, opened)
+        if returned:
+            yield from say(ctx, 'ex_put_back', objects=ctx.names(returned), at=ctx.at(back))
+        if kept:
+            yield from say(ctx, 'ex_still_aboard', objects=ctx.names(kept))
 
 
 def failed(reason, code=S.NOT_FOUND, **fields):
@@ -270,9 +386,9 @@ def plan_find(step, ctx):
 
 
 def plan_operate(step, ctx):
-    yield from free_hand(ctx)
-    result = yield call('operate', fixture=step['fixture'], motion=step['motion'])
-    return Outcome() if result.ok else failed('cant_perform', result.code)
+    """Open or close a door or drawer, standing where it is worked, with the hand free."""
+    ok = yield from work_door(ctx, step['fixture'], step['motion'])
+    return Outcome() if ok else failed('', S.UNREACHABLE)
 
 
 def plan_arm(step, ctx):

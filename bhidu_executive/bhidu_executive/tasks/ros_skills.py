@@ -55,7 +55,9 @@ def goal_for(skill_call, speakable=None):
     if skill in ('to_tray', 'from_tray'):
         direction = TrayTransfer.Goal.TO_TRAY if skill == 'to_tray' \
             else TrayTransfer.Goal.FROM_TRAY
-        return skill, TrayTransfer.Goal(direction=direction, object_name=a['object'])
+        # on_tray: a thing whose name isn't known; an empty name takes what is there.
+        name = '' if a['object'] == 'on_tray' else a['object']
+        return skill, TrayTransfer.Goal(direction=direction, object_name=name)
     if skill == 'give':
         return 'give', Give.Goal(object_name=a.get('object', ''))
     if skill == 'press':

@@ -25,6 +25,8 @@ if(BUILD_TESTING)
     APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
   ament_add_pytest_test(test_tasks test/test_tasks.py
     APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
+  ament_add_pytest_test(test_trials test/test_trials.py
+    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
   ament_add_pytest_test(test_flake8 test/test_flake8.py
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   add_launch_test(test/test_language_node.py TIMEOUT 120)

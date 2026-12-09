@@ -21,6 +21,7 @@ class StaticWorld:
     busy_with: str = None           # what the running task is doing, in words
     spills: dict = field(default_factory=dict)    # spill id -> {place, surface}
     switches: dict = field(default_factory=dict)  # switch id -> {board, state: on/off/unknown}
+    doors: dict = field(default_factory=dict)     # fixture id -> open or closed (default closed)
 
     @classmethod
     def load(cls, path, **changes):
@@ -37,7 +38,8 @@ class StaticWorld:
                    speaker=data.get('speaker_place'),
                    busy_with=data.get('busy'),
                    spills={k: dict(v) for k, v in (data.get('spills') or {}).items()},
-                   switches={k: dict(v) for k, v in (data.get('switches') or {}).items()})
+                   switches={k: dict(v) for k, v in (data.get('switches') or {}).items()},
+                   doors=dict(data.get('doors') or {}))
 
     def where(self, oid):
         return self.locations.get(oid)

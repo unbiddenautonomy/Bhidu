@@ -1,0 +1,9 @@
+# What the real arm model says about picks in the simulated bedroom suite, for the virtual
+# trials. From BotCore docs/picking_and_opening.md ("Objects, with everything in place"),
+# which bb_sim/manipulation.py writes and BotCore's CI checks. Only the things the lexicon
+# lets Bhidu pick but the arm can't, as things stand, are listed: the pick answers code.
+# Refresh this file when that table changes.
+
+steel_tumbler: {code: BLOCKED, why: 'no room to park: sock in the way'}
+spectacles_case: {code: BLOCKED, why: 'no room to park: sock in the way'}
+toothpaste: {code: BLOCKED, why: 'top grasp: fingers meet toothbrush_holder'}

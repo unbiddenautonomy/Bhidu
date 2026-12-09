@@ -37,6 +37,8 @@ English, Hindi in Devanagari, and Hinglish in Latin letters all go the same way:
 | `config/devanagari.yaml` | How each word of a Hindi reply is written in Devanagari, for the Hindi voice |
 | `config/worlds/bedroom_suite.yaml` | Where things are in the simulated bedroom suite, until world memory publishes `/perceive/objects` |
 | `config/worlds/living_room.yaml` | BotCore's DEMO living room: things, spills and wall switches |
+| `config/worlds/bedroom_suite_reach.yaml` | What BotCore's arm model says can't be picked in the bedroom suite, for the trials |
+| `config/trials/orders.yaml` | The orders the virtual trials run, besides the command corpus |
 
 The household words live in YAML so that a new thing, place or spelling is a one-line change. Python holds only the rules.
 
@@ -107,10 +109,21 @@ python3 -m bhidu_executive.language.vocabulary model/graph/words.txt   # the mod
 
 In Python, `Lexicon.load().vocabulary(model_words)` does the same. A model word in any script counts when it folds to a known word, so "पानी", "paani" and "pani" all match.
 
+## Virtual trials
+
+`bhidu_executive/trials.py` runs every order from words to a changed virtual home, once as said and once for each thing that can go wrong (a slipped grasp, a moved thing, a blocked way, nobody to give it to, a stuck door, what BotCore's arm model says can't be picked, a safety stop, a cancel), and checks the end state, what Bhidu said, what is left on the tray and whether any skill call broke the contract. [docs/order_to_execution.md](../docs/order_to_execution.md) has the intent-to-skill table, the checks and what the trials found.
+
+```bash
+python3 -m bhidu_executive.trials --order 'plates le jao' --trace
+```
+
+Add an order to `config/trials/orders.yaml` for every job Bhidu gets wrong in the house.
+
 ## Tests
 
 - `test/commands.yaml` is the command corpus: each command, its other wordings and conversations, and the goal, question or refusal it must give. Add a line for every command Bhidu gets wrong.
 - `test_commands.py` runs the corpus; `test_language.py` covers transliteration, spelling folds, the never list, questions, timeouts and the goal checker. Both are plain Python (`python3 -m pytest test/test_commands.py test/test_language.py`).
 - `test_language_node.py` launches the node with BotCore's stub servers and checks what it publishes.
 - `test_tasks.py` runs each chore from words to a changed virtual home, and what happens when a grasp slips, a thing has moved or gone, the tray is full, a safety stop comes or the task is cancelled. Plain Python.
+- `test_trials.py` runs every virtual trial and fails on any finding. Plain Python.
 - `test_virtual_home.py` launches language to goal, the task executive and the virtual home, and sorts the coffee table by answering Bhidu's questions.
